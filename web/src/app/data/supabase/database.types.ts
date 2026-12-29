@@ -3,16 +3,279 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never;
+      categories: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          edition_id: string;
+          id: string;
+          kind: Database['public']['Enums']['category_kind'] | null;
+          origin: Database['public']['Enums']['category_origin'];
+          position: number | null;
+          status: Database['public']['Enums']['category_status'];
+          suggested_by: string | null;
+          title: string;
+          title_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          edition_id: string;
+          id?: string;
+          kind?: Database['public']['Enums']['category_kind'] | null;
+          origin: Database['public']['Enums']['category_origin'];
+          position?: number | null;
+          status: Database['public']['Enums']['category_status'];
+          suggested_by?: string | null;
+          title: string;
+          title_key: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          edition_id?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['category_kind'] | null;
+          origin?: Database['public']['Enums']['category_origin'];
+          position?: number | null;
+          status?: Database['public']['Enums']['category_status'];
+          suggested_by?: string | null;
+          title?: string;
+          title_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'categories_edition_id_fkey';
+            columns: ['edition_id'];
+            isOneToOne: false;
+            referencedRelation: 'editions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'categories_suggested_by_fkey';
+            columns: ['suggested_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      category_supports: {
+        Row: {
+          category_id: string;
+          created_at: string;
+          member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          created_at?: string;
+          member_id: string;
+        };
+        Update: {
+          category_id?: string;
+          created_at?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'category_supports_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'category_supports_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      editions: {
+        Row: {
+          categories_close_at: string | null;
+          created_at: string;
+          id: string;
+          nominations_close_at: string | null;
+          stage: Database['public']['Enums']['edition_stage'];
+          voting_close_at: string | null;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          categories_close_at?: string | null;
+          created_at?: string;
+          id?: string;
+          nominations_close_at?: string | null;
+          stage?: Database['public']['Enums']['edition_stage'];
+          voting_close_at?: string | null;
+          year: number;
+        };
+        Update: {
+          categories_close_at?: string | null;
+          created_at?: string;
+          id?: string;
+          nominations_close_at?: string | null;
+          stage?: Database['public']['Enums']['edition_stage'];
+          voting_close_at?: string | null;
+          year?: number;
+        };
+        Relationships: [];
+      };
+      members: {
+        Row: {
+          active: boolean;
+          avatar_url: string | null;
+          created_at: string;
+          discord_id: string | null;
+          discord_username: string;
+          display_name: string;
+          id: string;
+          is_admin: boolean;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          avatar_url?: string | null;
+          created_at?: string;
+          discord_id?: string | null;
+          discord_username: string;
+          display_name: string;
+          id?: string;
+          is_admin?: boolean;
+          user_id?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          avatar_url?: string | null;
+          created_at?: string;
+          discord_id?: string | null;
+          discord_username?: string;
+          display_name?: string;
+          id?: string;
+          is_admin?: boolean;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      admin_close_categories: {
+        Args: { p_nominations_close_at: string; p_tiebreak: string[] };
+        Returns: undefined;
+      };
+      admin_create_edition: { Args: { p_closes_at: string; p_year: number }; Returns: string };
+      admin_create_required: {
+        Args: {
+          p_description: string;
+          p_kind: Database['public']['Enums']['category_kind'];
+          p_title: string;
+        };
+        Returns: string;
+      };
+      admin_delete_category: { Args: { p_category: string }; Returns: undefined };
+      admin_list_members: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          avatar_url: string | null;
+          created_at: string;
+          discord_id: string | null;
+          discord_username: string;
+          display_name: string;
+          id: string;
+          is_admin: boolean;
+          user_id: string | null;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'members';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      admin_preview_cut: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category_id: string;
+          open_places: number;
+          origin: Database['public']['Enums']['category_origin'];
+          outcome: string;
+          supports: number;
+          title: string;
+        }[];
+      };
+      admin_review_category: {
+        Args: {
+          p_approve: boolean;
+          p_category: string;
+          p_kind: Database['public']['Enums']['category_kind'];
+          p_title: string;
+        };
+        Returns: undefined;
+      };
+      admin_save_member: {
+        Args: {
+          p_discord_username: string;
+          p_display_name: string;
+          p_id: string;
+          p_is_admin: boolean;
+        };
+        Returns: string;
+      };
+      admin_set_deadline: { Args: { p_closes_at: string }; Returns: undefined };
+      admin_set_member_active: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
+      claim_membership: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          avatar_url: string | null;
+          created_at: string;
+          discord_id: string | null;
+          discord_username: string;
+          display_name: string;
+          id: string;
+          is_admin: boolean;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'members';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      list_categories: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          description: string;
+          id: string;
+          kind: Database['public']['Enums']['category_kind'];
+          origin: Database['public']['Enums']['category_origin'];
+          status: Database['public']['Enums']['category_status'];
+          suggested_by_me: boolean;
+          suggested_by_name: string;
+          supported_by_me: boolean;
+          supports: number;
+          title: string;
+        }[];
+      };
+      set_category_support: { Args: { p_category: string; p_supported: boolean }; Returns: number };
+      suggest_category: { Args: { p_description: string; p_title: string }; Returns: string };
     };
     Enums: {
-      [_ in never]: never;
+      category_kind: 'person' | 'moment';
+      category_origin: 'required' | 'optional';
+      category_status: 'suggested' | 'approved' | 'rejected' | 'selected' | 'discarded';
+      edition_stage: 'categories' | 'nominations' | 'voting' | 'gala' | 'finished';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -123,6 +386,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      category_kind: ['person', 'moment'],
+      category_origin: ['required', 'optional'],
+      category_status: ['suggested', 'approved', 'rejected', 'selected', 'discarded'],
+      edition_stage: ['categories', 'nominations', 'voting', 'gala', 'finished'],
+    },
   },
 } as const;
