@@ -86,6 +86,22 @@ test('the group picks its categories, from the first idea to nominations', async
   });
 });
 
+test('an admin deletes awards opened by mistake and opens them again', async ({ page }) => {
+  await signInAs(page, 'admin@local.test');
+  await page.goto('/admin/etapa');
+  await page.getByRole('button', { name: 'Borrar estos premios' }).click();
+  await expect(page.getByText(/Se pierden \d+ categorías y \d+ apoyos/)).toBeVisible();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByText('No hay premios en marcha.')).toBeVisible();
+
+  const year = new Date().getFullYear();
+  await page.getByLabel('Cierre de Categorías').fill(`${year + 1}-12-31T20:00`);
+  await page.getByRole('button', { name: 'Abrir los premios' }).click();
+  await page.getByRole('button', { name: 'Sí, abrir' }).click();
+  await expect(page.getByText(`Milky Awards ${year}`)).toBeVisible();
+  await expect(page.getByText('Todavía no hay ninguna categoría aprobada.')).toBeVisible();
+});
+
 test('someone without an invite stays outside', async ({ page }) => {
   await signInAs(page, 'intruso@local.test');
   await expect(page).toHaveURL('/sin-invitacion');

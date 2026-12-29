@@ -1,6 +1,6 @@
 import { AppError } from '../app-error';
 import { EditionReader, StageAdmin } from '../editions';
-import { CutLine, Edition } from '../models';
+import { CutLine, Edition, EditionContents } from '../models';
 
 export const HOUR = 3_600_000;
 
@@ -34,6 +34,7 @@ export function aCutLine(changes: Partial<CutLine> = {}): CutLine {
 
 export class FakeEditions implements EditionReader, StageAdmin {
   cut: CutLine[] = [];
+  contents: EditionContents = { categories: 0, supports: 0 };
   /** What the last `closeCategories` received. */
   closedWith: { tiebreak: string[]; nominationsCloseAt: Date } | null = null;
 
@@ -54,6 +55,16 @@ export class FakeEditions implements EditionReader, StageAdmin {
     const edition = this.edition();
     if (closesAt) this.requireFuture(closesAt);
     edition.categories_close_at = (closesAt ?? new Date(Date.now() - 1)).toISOString();
+  }
+
+  async countContents(): Promise<EditionContents> {
+    return { ...this.contents };
+  }
+
+  async deleteEdition(id: string): Promise<void> {
+    const edition = this.edition();
+    if (edition.stage !== 'categories' || edition.id !== id) throw new AppError('wrong_stage');
+    this.result = null;
   }
 
   async previewCut(): Promise<CutLine[]> {

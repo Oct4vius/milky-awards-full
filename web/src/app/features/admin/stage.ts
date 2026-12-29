@@ -3,12 +3,13 @@ import { EditionStore } from '../../core/edition-store';
 import { formatDate, timeLeft } from '../../core/time';
 import { Cut } from './cut';
 import { DeadlineForm } from './deadline-form';
+import { DeleteEdition } from './delete-edition';
 import { LoadState } from './load-state';
 import { NewEdition } from './new-edition';
 
 @Component({
   selector: 'app-stage',
-  imports: [Cut, DeadlineForm, LoadState, NewEdition],
+  imports: [Cut, DeadlineForm, DeleteEdition, LoadState, NewEdition],
   template: `
     <h1 class="mb-6 text-5xl md:text-6xl">Etapa</h1>
     @if (editions.error() || !editions.loaded()) {
@@ -28,6 +29,9 @@ import { NewEdition } from './new-edition';
           </div>
           @if (current.stage.deadline) {
             <app-deadline-form [open]="current.open" (moved)="editions.reload()" />
+          }
+          @if (current.stage.id === 'categories' && editions.edition(); as edition) {
+            <app-delete-edition class="mt-6" [edition]="edition" (deleted)="editions.reload()" />
           }
         </section>
         @if (current.stage.id === 'categories') {

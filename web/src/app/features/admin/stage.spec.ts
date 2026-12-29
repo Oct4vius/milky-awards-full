@@ -115,4 +115,39 @@ describe('Stage', () => {
     expect(has('Hay un empate')).toBe(true);
     expect(has('Nueva')).toBe(true);
   });
+
+  it('deletes the awards after saying what is lost', async () => {
+    const editions = new FakeEditions();
+    editions.contents = { categories: 12, supports: 1 };
+    const { press, has, button } = await renderScreen(Stage, { editions });
+    await press('Borrar estos premios');
+    expect(has('Se pierden 12 categorías y 1 apoyo')).toBe(true);
+    expect(editions.result).not.toBeNull();
+    await press('Sí, borrar');
+    expect(editions.result).toBeNull();
+    expect(button('Abrir los premios')).toBeTruthy();
+  });
+
+  it('says so when there is nothing to lose', async () => {
+    const { press, has } = await renderScreen(Stage, {});
+    await press('Borrar estos premios');
+    expect(has('Todavía no tienen categorías')).toBe(true);
+  });
+
+  it('does not delete awards that already moved on', async () => {
+    const editions = new FakeEditions();
+    const { press, has } = await renderScreen(Stage, { editions });
+    await press('Borrar estos premios');
+    editions.result = anEdition({ stage: 'nominations' });
+    await press('Sí, borrar');
+    expect(has('Esa etapa no es la de ahora')).toBe(true);
+    expect(editions.result).not.toBeNull();
+  });
+
+  it('offers no deletion after the first stage', async () => {
+    const editions = new FakeEditions(anEdition({ stage: 'nominations' }));
+    const { has } = await renderScreen(Stage, { editions });
+    expect(has('Vamos por Nominados')).toBe(true);
+    expect(has('Borrar estos premios')).toBe(false);
+  });
 });

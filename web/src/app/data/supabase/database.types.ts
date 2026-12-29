@@ -172,6 +172,13 @@ export type Database = {
         Args: { p_nominations_close_at: string; p_tiebreak: string[] };
         Returns: undefined;
       };
+      admin_count_edition: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          categories: number;
+          supports: number;
+        }[];
+      };
       admin_create_edition: { Args: { p_closes_at: string; p_year: number }; Returns: string };
       admin_create_required: {
         Args: {
@@ -182,6 +189,7 @@ export type Database = {
         Returns: string;
       };
       admin_delete_category: { Args: { p_category: string }; Returns: undefined };
+      admin_delete_edition: { Args: { p_edition: string }; Returns: undefined };
       admin_list_members: {
         Args: Record<PropertyKey, never>;
         Returns: {

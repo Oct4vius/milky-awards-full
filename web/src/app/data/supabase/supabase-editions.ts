@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { EditionReader, StageAdmin } from '../editions';
-import { CutLine, Edition } from '../models';
+import { CutLine, Edition, EditionContents } from '../models';
 import { SUPABASE } from './client';
 import { unwrap } from './unwrap';
 
@@ -28,6 +28,14 @@ export class SupabaseEditions implements EditionReader, StageAdmin {
         p_closes_at: closesAt?.toISOString() ?? null!,
       }),
     );
+  }
+
+  countContents(): Promise<EditionContents> {
+    return unwrap(this.supabase.rpc('admin_count_edition').single());
+  }
+
+  async deleteEdition(id: string): Promise<void> {
+    await unwrap(this.supabase.rpc('admin_delete_edition', { p_edition: id }));
   }
 
   async previewCut(): Promise<CutLine[]> {
