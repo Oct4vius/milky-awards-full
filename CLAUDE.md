@@ -87,7 +87,7 @@ supabase/
 ## Seguridad
 
 - **Los resultados son secretos hasta la gala**, también para los admins. La API no los devuelve antes; ocultarlos en la pantalla no basta.
-- **Nadie puede saber quién votó o nominó a quién.** Cada persona lee solo lo suyo, sin excepción para admins.
+- **Nadie puede saber quién votó o nominó a quién.** Cada persona lee solo lo suyo, sin excepción para admins. Quién **mandó** un clip lo ven los admins, y nadie más.
 - RLS en todas las tablas. `anon` no lee tablas ni ejecuta funciones. Los permisos se conceden uno a uno.
 - Toda función `security definer` lleva `set search_path = ''` y nombres con esquema.
 - La identidad de Discord se lee de `auth.identities`. `raw_user_meta_data` lo puede modificar el usuario.

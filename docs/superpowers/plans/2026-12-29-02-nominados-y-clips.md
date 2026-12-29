@@ -4,7 +4,7 @@
 
 **Goal:** Cada invitado recorre las categorías y nomina a una persona o un clip en cada una, y un admin cierra la etapa con los finalistas.
 
-**Architecture:** Igual que la etapa 1: tablas sin permisos, funciones SQL que deciden y una web que muestra. Los clips van a un espacio privado de Storage; antes de subir, Postgres reserva una ruta al azar, y solo quien la reservó puede escribir en ella. Ninguna respuesta de la API dice quién nominó, quién subió un clip ni cuántas nominaciones hay, tampoco a los admins.
+**Architecture:** Igual que la etapa 1: tablas sin permisos, funciones SQL que deciden y una web que muestra. Los clips van a un espacio privado de Storage; antes de subir, Postgres reserva una ruta al azar, y solo quien la reservó puede escribir en ella. Ninguna respuesta de la API dice quién nominó a quién ni cuántas nominaciones hay, tampoco a los admins. Quién mandó cada clip lo ven solo los admins.
 
 **Tech Stack:** el del plan 1, más `tus-js-client` para subidas que se reanudan (Supabase las recomienda a partir de 6 MB).
 
@@ -18,8 +18,8 @@
 - Esos números viven solo en `public.nomination_rules()`. La web los lee de ahí.
 - Una nominación por persona y categoría, modificable hasta el cierre. Nadie se nomina a sí mismo.
 - Cualquiera puede añadir a una persona que falte. No se guarda quién la añadió.
-- **Secreto:** ninguna función devuelve recuentos, autores ni nominaciones ajenas. Sin excepción para admins.
-- **Un admin nunca borra archivos de clips:** la respuesta de Storage al borrar incluye `owner`.
+- **Secreto:** ninguna función devuelve recuentos ni nominaciones ajenas. Sin excepción para admins.
+- **Quién mandó un clip** lo ven solo los admins, en `admin_list_clips`. Un miembro no puede borrar archivos ajenos: la respuesta de Storage al borrar incluye `owner`.
 - Las migraciones ya aplicadas en producción (hasta `20261229000800`) no se editan.
 
 ## Review Focus
@@ -28,7 +28,7 @@
 2. La subida se corta o termina pasado el cierre → no queda media nominación y la anterior sigue (Tasks 3 y 7).
 3. Un admin rechaza un clip o saca a una persona → a quien lo eligió le vuelve a faltar esa categoría y ve por qué (Tasks 2, 3 y 6).
 4. Dos personas añaden "Primo Juan" y "primo  juán" → hay uno solo, y a la segunda se le ofrece el que existe (Tasks 1 y 6).
-5. Un admin abre las herramientas del navegador → en ninguna respuesta hay autor ni recuentos (Tasks 3, 4 y 10).
+5. Alguien abre las herramientas del navegador → un miembro no ve quién mandó un clip, y un admin no ve nominaciones ajenas ni recuentos (Tasks 3, 4 y 10).
 
 ## Archivos
 
@@ -157,7 +157,7 @@ Elegir guarda al momento y no salta sola a la siguiente. La barra es leche que a
   - `nominate_clip(p_category uuid, p_clip uuid) returns void`
   - `list_clips(p_category uuid) returns table (id uuid, title text, path text, youtube_id text, status clip_status, mine boolean)`: los aprobados y los propios.
   - `my_unused_uploads() returns setof text`: rutas propias sin clip vivo, con más de una hora.
-  - `admin_list_clips() returns table (id uuid, category_title text, title text, path text, youtube_id text, status clip_status)`: pendientes primero, luego aprobados.
+  - `admin_list_clips() returns table (id uuid, category_title text, title text, path text, youtube_id text, status clip_status, author_name text)`: pendientes primero, luego aprobados.
   - `admin_review_clip(p_clip uuid, p_approve boolean) returns void`
   - Códigos: `invalid_clip_title`, `invalid_link`, `clip_too_long`, `clip_missing`, `clip_not_found`, `clip_already_approved`.
 
@@ -169,8 +169,8 @@ Elegir guarda al momento y no salta sola a la siguiente. La barra es leche que a
   - Otro miembro no ve un clip pendiente ni puede nominarlo (`clip_not_found`); aprobado, sí.
   - Rechazar borra todas sus nominaciones; el autor ve `notice = 'clip_rejected'` y puede mandar otro.
   - Revisar funciona con el plazo vencido y falla con `wrong_stage` fuera de la etapa.
-  - Con `set role authenticated`, sobre `storage.objects`: insertar solo en ruta reservada por uno mismo y con la etapa abierta; leer el archivo propio, el aprobado (miembros) y el pendiente (admins); borrar solo el propio sin clip vivo. **Un admin no puede borrar el de otro.**
-  - Las columnas de `list_clips` y `admin_list_clips` son exactamente las de arriba: ninguna dice de quién es.
+  - Con `set role authenticated`, sobre `storage.objects`: insertar solo en ruta reservada por uno mismo y con la etapa abierta; leer el archivo propio, el aprobado (miembros) y el pendiente (admins); borrar solo archivos sin clip vivo, y solo su autor o un admin.
+  - Las columnas de `list_clips` son exactamente las de arriba: no dice de quién es.
 - [ ] **Step 2: Ejecutar.** `npm run db:test` → falla
 - [ ] **Step 3: Migración.** Las políticas llaman a `private.can_upload_clip(name)`, `private.can_watch_clip(name)` y `private.can_delete_clip(name)`. Aprobar y rechazar usan `private.lock_stage('nominations')`.
 - [ ] **Step 4: Ejecutar.** `npm run db:reset && npm run db:test` → PASS; `npm run db:types`
@@ -277,7 +277,7 @@ interface VideoFile { file: File; seconds: number }
   - "refuses a .mov and says what to do"; "refuses 21 MB before uploading"; "refuses 46 seconds".
   - "shows how much is uploaded and blocks a second submit".
   - "keeps the title and the choice when the upload fails".
-  - "after sending, says that an admin has to look at it".
+  - "warns before sending that admins see who sent it"; "after sending, says that an admin has to look at it".
   - "says that my clip was rejected and asks for another".
 - [ ] **Step 2: Ejecutar.** `npm run web:test` → fallan
 - [ ] **Step 3: Implementar.** Duración con `<video preload="metadata">` y `URL.createObjectURL`, que se libera siempre. Un solo reproductor activo a la vez.
@@ -293,7 +293,7 @@ interface VideoFile { file: File; seconds: number }
 - Consumes: `ClipAdmin`, `NominationCloser`, `ClipReader.url`, `ClipPlayer`, `DateField`, `ConfirmButton`.
 
 - [ ] **Step 1: Pruebas que fallan**
-  - "approves a clip"; "rejects after confirming"; "never says whose it is".
+  - "approves a clip, saying who sent it"; "rejects after confirming, and frees its file".
   - "lists which categories lack candidates and lets me drop them".
   - "does not move on with clips to review", con enlace a `/admin/clips`.
   - "moves on to voting with a date, after confirming".
@@ -319,7 +319,7 @@ interface VideoFile { file: File; seconds: number }
 - Modify: `e2e/database.ts`, `package.json` (`db:nominations`), `docs/publicar.md`, `CLAUDE.md`
 
 - [ ] **Step 1: Recorridos.** Un miembro nomina a una persona, añade a otra y manda un clip pequeño generado para la prueba; el admin lo aprueba; otro miembro lo nomina; el admin cierra y la portada dice Votación.
-- [ ] **Step 2: Secreto.** Guardar **todas** las respuestas de red del admin durante el recorrido y comprobar que ninguna contiene el `user_id` ni el `member_id` del autor junto a un clip, ni `owner` o `author`.
+- [ ] **Step 2: Secreto.** Guardar **todas** las respuestas de red durante el recorrido. Las del miembro sobre clips no contienen el nombre ni los identificadores del autor. Las del admin no contienen nominaciones ajenas ni recuentos.
 - [ ] **Step 3: Ejecutar todo:** `db:test`, `web:test`, `web:build`, `e2e` → PASS. **Commit:** `test: the whole nominations stage`
 - [ ] **Step 4: Revisión independiente** de la rama y arreglos.
 - [ ] **Step 5: Publicar, con permiso del usuario:** migraciones, `main`, y prueba con un clip real desde un móvil.
