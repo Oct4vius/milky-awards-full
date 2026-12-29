@@ -2,21 +2,20 @@ import { Component, computed, inject, input, resource, signal } from '@angular/c
 import { Action } from '../../core/action';
 import { errorMessage } from '../../core/error-messages';
 import { ClipReader } from '../../data/clips';
-import { Clip, NominationStep } from '../../data/models';
-import { NominationReader } from '../../data/nominations';
+import { Clip, NominationRules, NominationStep } from '../../data/models';
 import { ClipPlayer } from '../../shared/clip-player';
 import { ConfirmButton } from '../../shared/confirm-button';
 import { Notice } from '../../shared/notice';
 import { ClipForm } from './clip-form';
-import { NominateStore } from './nominate-store';
-import { syncRadios } from './sync-radios';
+import { isFull, NominateStore } from './nominate-store';
+import { syncChoices } from './sync-choices';
 
-/** Chooses one of the clips of a category, or sends more. */
+/** Chooses clips of a category, or sends more. */
 @Component({
   selector: 'app-clip-picker',
   imports: [ClipForm, ClipPlayer, ConfirmButton, Notice],
   template: `
-    @if (loaded(); as loaded) {
+    @if (clips.hasValue()) {
       @if (shown().length) {
         <fieldset #group>
           <legend class="sr-only">{{ step().title }}</legend>
@@ -36,14 +35,14 @@ import { syncRadios } from './sync-radios';
                 <label class="choice self-start px-5!">
                   <input
                     class="sr-only"
-                    type="radio"
-                    name="clip"
+                    type="checkbox"
                     [value]="clip.id"
-                    [checked]="clip.id === step().clip_id"
-                    (change)="choose(clip, group)"
+                    [checked]="step().chosen_ids.includes(clip.id)"
+                    [disabled]="full() && !step().chosen_ids.includes(clip.id)"
+                    (change)="choose(clip, $event, group)"
                   />
                   <span class="font-semibold">
-                    {{ clip.id === step().clip_id ? 'Nominado' : 'Nominar' }}
+                    {{ step().chosen_ids.includes(clip.id) ? 'Nominado' : 'Nominar' }}
                     <span class="sr-only">«{{ clip.title }}»</span>
                   </span>
                 </label>
@@ -79,11 +78,11 @@ import { syncRadios } from './sync-radios';
         <app-clip-form
           class="mt-8 block"
           [category]="step().category_id"
-          [rules]="loaded.rules"
-          [nominates]="!step().clip_id"
+          [rules]="rules()"
+          [nominates]="!full()"
           (closed)="close()"
         />
-      } @else if (mine() < loaded.rules.clips_per_category) {
+      } @else if (mine() < rules().clips_per_category) {
         <button class="btn btn-outline mt-8" type="button" (click)="sending.set(true)">
           {{ mine() ? 'Mandar otro clip' : 'Mandar un clip' }}
         </button>
@@ -102,30 +101,22 @@ import { syncRadios } from './sync-radios';
 })
 export class ClipPicker {
   private readonly reader = inject(ClipReader);
-  private readonly nominations = inject(NominationReader);
   private readonly store = inject(NominateStore);
 
   readonly step = input.required<NominationStep>();
+  readonly rules = input.required<NominationRules>();
+  protected readonly full = computed(() => isFull(this.step(), this.rules()));
 
   protected readonly clips = resource({
     params: () => this.step().category_id,
-    loader: async ({ params: category }) => {
-      const [clips, rules] = await Promise.all([
-        this.reader.inCategory(category),
-        this.nominations.rules(),
-      ]);
-      return { clips, rules };
-    },
+    loader: ({ params: category }) => this.reader.inCategory(category),
   });
-  protected readonly loaded = computed(() =>
-    this.clips.hasValue() ? this.clips.value() : undefined,
-  );
   protected readonly error = computed(() => {
     const error = this.clips.error();
     return error ? errorMessage(error) : null;
   });
-  protected readonly shown = computed(
-    () => this.loaded()?.clips.filter((clip) => clip.status !== 'rejected') ?? [],
+  protected readonly shown = computed(() =>
+    this.clips.hasValue() ? this.clips.value().filter((clip) => clip.status !== 'rejected') : [],
   );
   /** How many of these are one's own. */
   protected readonly mine = computed(() => this.shown().filter((clip) => clip.mine).length);
@@ -143,9 +134,10 @@ export class ClipPicker {
     return this.loaders.get(key)!;
   }
 
-  protected async choose(clip: Clip, group: HTMLElement): Promise<void> {
-    await this.store.chooseClip(this.step().category_id, clip);
-    syncRadios(group, this.step().clip_id);
+  protected async choose(clip: Clip, event: Event, group: HTMLElement): Promise<void> {
+    const { checked } = event.target as HTMLInputElement;
+    await this.store.setClip(this.step().category_id, clip, checked);
+    syncChoices(group, this.step().chosen_ids);
     if (this.store.failure()) this.clips.reload(); // it may be gone
   }
 

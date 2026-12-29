@@ -144,6 +144,12 @@
       transform: scale(0.97);
     }
 
+    &:has(:disabled) {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+    }
+
     &:has(:checked) {
       background: var(--color-snout);
       box-shadow: inset 0 0 0 3px var(--color-spot);

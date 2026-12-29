@@ -10,7 +10,10 @@ const nominating = (hours = 48.5) =>
     nominations_close_at: new Date(Date.now() + hours * HOUR).toISOString(),
   });
 
-const chosen = (name: string) => ({ person_id: `person-${name}`, choice: name });
+const chosen = (...names: string[]) => ({
+  chosen_ids: names.map((name) => `person-${name}`),
+  chosen_names: names,
+});
 
 /** Three categories of people: only the first one is done. */
 function three() {
@@ -61,8 +64,9 @@ describe('Nominate', () => {
     const nominations = three();
     const { fill, has, address } = await open(nominations);
     await fill('Mengana', true);
-    expect(nominations.steps[1].person_id).toBe('person-Mengana');
+    expect(nominations.steps[1].chosen_ids).toEqual(['person-Mengana']);
     expect(has('Nominaste a Mengana.')).toBe(true);
+    expect(has('Te caben 3 más.')).toBe(true);
     expect(has('Llevas 2 de 3')).toBe(true);
     expect(address()).toBe('/nominar?categoria=b');
   });
@@ -73,6 +77,37 @@ describe('Nominate', () => {
     const { has } = await open(nominations);
     expect(has('Ya nominaste en todas')).toBe(true);
     expect(has('Listo, a la portada')).toBe(true);
+  });
+
+  it('chooses several, and takes one back', async () => {
+    const nominations = three();
+    const { page, fill, has } = await open(nominations, '/nominar?categoria=a');
+    expect(has('Nominaste a Luna.')).toBe(true);
+    await fill('Mengana', true);
+    expect(has('Nominaste a Luna y Mengana.')).toBe(true);
+    expect(has('Te caben 2 más.')).toBe(true);
+    await fill('Luna', false);
+    expect(nominations.steps[0].chosen_names).toEqual(['Mengana']);
+    expect(has('Nominaste a Mengana.')).toBe(true);
+    expect(page.querySelectorAll('input:checked')).toHaveLength(1);
+  });
+
+  it('stops at four, and lets change one', async () => {
+    const four = ['Ana', 'Beto', 'Caro', 'Dani'];
+    const nominations = new FakeNominations([aStep(chosen(...four))]);
+    nominations.people = [...four, 'Luna'].map(aPerson);
+    const { page, fill, has } = await open(nominations);
+    const luna = () => page.querySelector<HTMLInputElement>('input[value="person-Luna"]')!;
+    expect(has('Son 4, el tope')).toBe(true);
+    expect(luna().disabled).toBe(true);
+    await fill('Busca', 'Primo');
+    expect(has('Para añadir a alguien, quita antes a otro')).toBe(true);
+    expect(has('Añadir a Primo')).toBe(false);
+    await fill('Busca', '');
+    await fill('Beto', false);
+    expect(luna().disabled).toBe(false);
+    await fill('Luna', true);
+    expect(nominations.steps[0].chosen_names).toEqual(['Ana', 'Caro', 'Dani', 'Luna']);
   });
 
   it('puts back the previous choice when it fails, and says why', async () => {
@@ -86,7 +121,7 @@ describe('Nominate', () => {
     expect(checked?.textContent).toContain('Luna');
   });
 
-  it('keeps the last of two quick taps', async () => {
+  it('saves two quick taps in order', async () => {
     const nominations = three();
     let arrive = () => {};
     nominations.delay = new Promise((resolve) => (arrive = resolve));
@@ -94,8 +129,8 @@ describe('Nominate', () => {
     await fill('Mengana', true);
     await fill('Luna', true);
     arrive();
-    await vi.waitFor(() => expect(nominations.steps[1].person_id).toBe('person-Luna'));
-    expect(has('Nominaste a Luna.')).toBe(true);
+    await vi.waitFor(() => expect(nominations.steps[1].chosen_names).toEqual(['Mengana', 'Luna']));
+    expect(has('Nominaste a Mengana y Luna.')).toBe(true);
   });
 
   it('does not offer oneself', async () => {
@@ -123,7 +158,7 @@ describe('Nominate', () => {
     expect(has('Le saldrá a todo el mundo')).toBe(true);
     expect(nominations.requests).toEqual([]);
     await press('Sí, añadir');
-    expect(nominations.steps[1].choice).toBe('Primo Juan');
+    expect(nominations.steps[1].chosen_names).toEqual(['Primo Juan']);
     expect(has('Nominaste a Primo Juan.')).toBe(true);
     await fill('Busca', 'primo');
     expect(has('Primo Juan')).toBe(true);
@@ -155,10 +190,8 @@ describe('Nominate', () => {
     expect(page.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('Vecina');
   });
 
-  it('asks for another choice when an admin removed that person', async () => {
-    const nominations = new FakeNominations([
-      aStep({ category_id: 'a', choice: 'Vecina', notice: 'person_gone' }),
-    ]);
+  it('says that an admin removed that person, until choosing again', async () => {
+    const nominations = new FakeNominations([aStep({ category_id: 'a', gone_names: ['Vecina'] })]);
     const { fill, has } = await open(nominations);
     expect(has('Un admin sacó a Vecina de la lista')).toBe(true);
     await fill('Luna', true);

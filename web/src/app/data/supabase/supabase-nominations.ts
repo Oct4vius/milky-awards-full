@@ -30,6 +30,12 @@ export class SupabaseNominations implements NominationReader, Nominator, Progres
     await unwrap(this.supabase.rpc('nominate_clip', { p_category: category, p_clip: clip }));
   }
 
+  async remove(category: string, candidate: string): Promise<void> {
+    await unwrap(
+      this.supabase.rpc('remove_nomination', { p_category: category, p_candidate: candidate }),
+    );
+  }
+
   mine(): Promise<Progress | null> {
     return unwrap(this.supabase.rpc('my_progress').maybeSingle());
   }

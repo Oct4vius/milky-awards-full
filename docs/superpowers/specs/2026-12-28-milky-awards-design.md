@@ -49,12 +49,12 @@ Una edición por año. Siempre está en una de estas etapas:
 ### 2. Nominados
 
 - **[Tú]** Los propone el grupo.
-- Cada persona hace una nominación por categoría y puede cambiarla hasta el cierre.
+- **[Tú]** Cada persona nomina **hasta 4** por categoría, tantos como pasan a la votación, y puede cambiarlos hasta el cierre. Con uno ya cuenta como hecha. El voto único es para la etapa siguiente.
 - **De persona:** **[Tú]** elige a alguien de la lista de invitados, nunca a sí misma. Si falta alguien, **cualquiera** escribe su nombre y lo nomina al momento; desde ahí sale para todos.
 - Una persona añadida así no puede entrar en la web mientras un admin no le ponga su usuario de Discord. No se repiten nombres iguales, y los admins pueden corregirla o sacarla. No se guarda quién la añadió, porque eso diría quién la nominó.
-- Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió ve que le falta esa categoría.
-- **De momento:** añade un clip o apoya uno ya aprobado. **[Tú]** Cada persona puede mandar varios, pero nomina uno solo. El primero que manda queda nominado si no había elegido otro; los demás no cambian su elección.
-- Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, aunque ya estuviera aprobado, sus nominaciones dejan de contar y quienes lo eligieron ven que deben elegir otro. Rechazar no se deshace.
+- Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió lo ve y le queda ese hueco libre.
+- **De momento:** añade un clip o apoya uno ya aprobado. **[Tú]** Cada persona puede mandar varios. Los que manda quedan nominados mientras le quepan más.
+- Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, aunque ya estuviera aprobado, sus nominaciones dejan de contar y quienes lo eligieron lo ven y les queda ese hueco libre. Rechazar no se deshace.
 - No se muestran recuentos ni quién nominó a quién, tampoco a los admins. Haber mandado un clip no dice a quién se nominó al final: se puede cambiar.
 - Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
 - Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla. Antes de pasar a votación solo ve si cada categoría tiene suficientes, no quién va ganando.
@@ -85,7 +85,7 @@ Ver [La gala](#la-gala). Al terminar, los ganadores se publican para todos en el
 | Entrar / Sin invitación | Todos | Botón de Discord o aviso |
 | Portada | Miembros | Etapa actual, tiempo restante y lo que te falta |
 | Categorías | Miembros | Apoyar y sugerir |
-| Nominar | Miembros | Recorrer las 15 y elegir persona o clip |
+| Nominar | Miembros | Recorrer las 15 y elegir hasta 4 personas o clips en cada una |
 | Votar | Miembros | Recorrer las 15 y elegir ganador |
 | Palmarés | Miembros | Ganadores de cada edición terminada |
 | Admin | Admins | Etapas, categorías, clips e invitados |
@@ -181,6 +181,7 @@ El plan gratis de Supabase da 1 GB de almacenamiento, 50 MB por archivo y unos 5
 
 - Archivos MP4 o WebM de hasta **20 MB y 45 segundos**, o un enlace de YouTube. Otros enlaces no se aceptan en esta versión, porque no podemos asegurar que se reproduzcan en la gala.
 - Hasta 5 clips por persona y categoría, sin contar los rechazados. El tope cuida el espacio, que es de 1 GB para todo el grupo. Quien lo mandó puede quitar uno mientras espera; aprobado se queda, porque otros pueden haberlo nominado.
+- **[Tú]** El formulario recomienda YouTube, en «No listado», para no gastar espacio. En «Privado» no serviría: nadie más podría ver el video.
 - Los archivos que ya no usa ningún clip los borran su autor o un admin. Nadie más: Supabase le dice a quien borra de quién era.
 - La duración la mide la web al elegir el archivo; Postgres no puede abrir un video. Quien se la salte se topa con el admin que aprueba.
 - Solo se descarga el video al darle a reproducir.
@@ -211,7 +212,7 @@ Navegador (Angular) ── lecturas, filtradas por RLS ──► Supabase
 | `categories` | Título, tipo, obligatoria u opcional, estado, orden | Título único por edición |
 | `category_supports` | Apoyos | Única por categoría y persona |
 | `clips` | Archivo o enlace, autor, estado | Hasta 5 por categoría y autor |
-| `nominations` | Quién nomina a qué persona o clip | Única por categoría y persona |
+| `nominations` | Quién nomina a qué persona o clip | Hasta 4 por categoría y persona, sin repetir candidato |
 | `finalists` | Persona o clip que pasa | Única por categoría |
 | `votes` | Voto final | Única por categoría y persona; el finalista debe ser de esa categoría |
 | `gala_state` | Categoría y paso actuales | Una por edición |

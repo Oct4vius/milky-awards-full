@@ -1,7 +1,7 @@
 import { NominationRules, NominationStep, Progress } from './models';
 
 export abstract class NominationReader {
-  /** Every category, in order, with this member's own choice. */
+  /** Every category, in order, with this member's own choices. */
   abstract list(): Promise<NominationStep[]>;
   abstract rules(): Promise<NominationRules>;
 }
@@ -11,6 +11,8 @@ export abstract class Nominator {
   /** Adds someone who is not in the list and nominates them. Returns their id. */
   abstract nominateNewPerson(category: string, name: string): Promise<string>;
   abstract nominateClip(category: string, clip: string): Promise<void>;
+  /** Takes back a choice, of a person or a clip. */
+  abstract remove(category: string, candidate: string): Promise<void>;
 }
 
 export abstract class ProgressReader {

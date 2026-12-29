@@ -55,14 +55,14 @@ describe('Home', () => {
       page.querySelector('[aria-pressed="true"]')?.textContent?.trim();
 
     it('says how many are left, and where to go on', async () => {
-      const nominations = new FakeNominations([aStep({ person_id: 'x' }), aStep(), aStep()]);
+      const nominations = new FakeNominations([aStep({ chosen_ids: ['x'] }), aStep(), aStep()]);
       const { page, has } = await renderScreen(Home, { ...inNominations, nominations });
       expect(has('Llevas 1 de 3')).toBe(true);
       expect(page.querySelector('a[href="/nominar"]')?.textContent).toContain('Nominar');
     });
 
     it('says when everything is done', async () => {
-      const nominations = new FakeNominations([aStep({ person_id: 'x' })]);
+      const nominations = new FakeNominations([aStep({ chosen_ids: ['x'] })]);
       const { has } = await renderScreen(Home, { ...inNominations, nominations });
       expect(has('Ya terminaste')).toBe(true);
       expect(has('Llevas')).toBe(false);

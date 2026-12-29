@@ -52,6 +52,7 @@ const MESSAGES = new Map<string, string>([
     'Ese tipo de video no corre aquí. Pásalo a MP4 o súbelo a YouTube y pega el enlace.',
   ],
   ['clip_missing', 'El video no llegó completo. Mándalo otra vez.'],
+  ['too_many_nominations', 'Ya escogiste todos los que se puede aquí. Quita uno primero.'],
   [
     'too_many_clips',
     'Ya mandaste todos los clips que se puede aquí. Quita uno que esté esperando.',

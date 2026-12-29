@@ -1,16 +1,18 @@
--- Stage 2: each member nominates one person or clip per category.
+-- Stage 2: each member nominates a few people or clips per category.
 -- Tables have no grants on purpose: who nominated whom is a secret, also for admins.
 
 -- The only place these numbers live. The web reads them from here.
 --   finalists: how many go on to the vote, plus whoever ties for the last place.
+--   nominations_per_category: how many each member can choose.
 --   clips_per_category: how many each member can send. The space for files is small.
 create function public.nomination_rules() returns table (
   finalists integer, min_candidates integer,
   clip_types text[], clip_max_bytes integer, clip_max_seconds integer,
-  clip_title_min integer, clip_title_max integer, clips_per_category integer
+  clip_title_min integer, clip_title_max integer,
+  clips_per_category integer, nominations_per_category integer
 )
 language sql immutable set search_path = '' as $$
-  select 4, 2, '{video/mp4,video/webm}'::text[], 20 * 1024 * 1024, 45, 3, 80, 5
+  select 4, 2, '{video/mp4,video/webm}'::text[], 20 * 1024 * 1024, 45, 3, 80, 5, 4
 $$;
 
 create type public.clip_status as enum ('pending', 'approved', 'rejected');
@@ -31,12 +33,14 @@ create table public.clips (
 create index on public.clips (author_id, category_id);
 
 create table public.nominations (
+  id uuid primary key default gen_random_uuid(),
   category_id uuid not null references public.categories (id) on delete cascade,
   member_id uuid not null references public.members (id),
   person_id uuid references public.members (id),
   clip_id uuid,
-  created_at timestamptz not null default now(),
-  primary key (category_id, member_id),
+  created_at timestamptz not null default clock_timestamp(),
+  unique (category_id, member_id, person_id),
+  unique (category_id, member_id, clip_id),
   foreign key (clip_id, category_id) references public.clips (id, category_id) on delete cascade,
   check (num_nonnulls(person_id, clip_id) = 1),
   check (person_id <> member_id)
@@ -49,63 +53,59 @@ alter table public.clips enable row level security;
 alter table public.nominations enable row level security;
 
 -- What a nominated person or clip is worth now. Only 'ready' ones can win a place.
---   pending: nobody has reviewed the clip. person_gone, clip_rejected: an admin took it out.
+--   pending: nobody has reviewed the clip. gone: an admin removed the person or rejected the clip.
 create function private.candidate_state(p_person uuid, p_clip uuid) returns text
 language sql stable security definer set search_path = '' as $$
   select case
     when p_person is not null then
-      (select case when m.active then 'ready' else 'person_gone' end from public.members m where m.id = p_person)
+      (select case when m.active then 'ready' else 'gone' end from public.members m where m.id = p_person)
     else
-      (select case c.status when 'approved' then 'ready' when 'pending' then 'pending' else 'clip_rejected' end
+      (select case c.status when 'approved' then 'ready' when 'pending' then 'pending' else 'gone' end
          from public.clips c where c.id = p_clip)
   end
 $$;
 
--- What a member chose in each category of the latest edition, and whether it still stands.
-create function private.member_choices(p_member uuid) returns table (
-  category_id uuid, title text, description text, kind public.category_kind, "position" integer,
-  person_id uuid, clip_id uuid, choice text, state text
-)
-language sql stable security definer set search_path = '' as $$
-  select c.id, c.title, c.description, c.kind, c.position, n.person_id, n.clip_id, coalesce(m.display_name, k.title),
-         case when n.member_id is not null then private.candidate_state(n.person_id, n.clip_id) end
-    from public.categories c
-    left join public.nominations n on n.category_id = c.id and n.member_id = p_member
-    left join public.members m on m.id = n.person_id
-    left join public.clips k on k.id = n.clip_id
-   where c.status = 'selected'
-     and c.edition_id = (select e.id from public.editions e order by e.stage = 'finished', e.year desc limit 1)
-$$;
-
--- 'choice' is the name to show. With a notice, it is what used to be chosen.
+-- The categories of the latest edition with what this member chose in each: people or clips,
+-- depending on its kind. 'gone_names' are the ones that no longer count.
 create function public.list_nominations() returns table (
   category_id uuid, title text, description text, kind public.category_kind,
-  person_id uuid, clip_id uuid, choice text, notice text
+  chosen_ids uuid[], chosen_names text[], gone_names text[]
 )
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_me uuid := private.require_member();
 begin
   return query
-    select c.category_id, c.title, c.description, c.kind,
-           case when c.state in ('ready', 'pending') then c.person_id end,
-           case when c.state in ('ready', 'pending') then c.clip_id end,
-           c.choice,
-           case when c.state not in ('ready', 'pending') then c.state end
-      from private.member_choices(v_me) c
-     order by c.position, c.category_id;
+    with mine as (
+      select n.category_id, n.created_at, n.id, coalesce(n.person_id, n.clip_id) as candidate,
+             coalesce(m.display_name, k.title) as name,
+             private.candidate_state(n.person_id, n.clip_id) <> 'gone' as stands
+        from public.nominations n
+        left join public.members m on m.id = n.person_id
+        left join public.clips k on k.id = n.clip_id
+       where n.member_id = v_me
+    )
+    select c.id, c.title, c.description, c.kind,
+           coalesce(array_agg(o.candidate order by o.created_at, o.id) filter (where o.stands), '{}'),
+           coalesce(array_agg(o.name order by o.created_at, o.id) filter (where o.stands), '{}'),
+           coalesce(array_agg(o.name order by o.created_at, o.id) filter (where not o.stands), '{}')
+      from public.categories c
+      left join mine o on o.category_id = c.id
+     where c.status = 'selected'
+       and c.edition_id = (select e.id from public.editions e order by e.stage = 'finished', e.year desc limit 1)
+     group by c.id
+     order by c.position, c.id;
 end $$;
 
--- How much of the current stage this member has done. No row if it has no steps.
+-- How much of the current stage this member has done. One choice is enough for a category to be
+-- done. No row if the stage has no steps.
 create function public.my_progress() returns table (done integer, total integer)
 language plpgsql stable security definer set search_path = '' as $$
-declare
-  v_me uuid := private.require_member();
 begin
+  perform private.require_member();
   if exists (select 1 from public.editions where stage = 'nominations') then
     return query
-      select (count(*) filter (where c.state in ('ready', 'pending')))::integer, count(*)::integer
-        from private.member_choices(v_me) c;
+      select (count(*) filter (where chosen_ids <> '{}'))::integer, count(*)::integer from public.list_nominations();
   end if;
 end $$;
 
@@ -126,14 +126,48 @@ begin
   end if;
 end $$;
 
--- Saves the choice, in place of the previous one.
-create function private.save_nomination(p_category uuid, p_member uuid, p_person uuid, p_clip uuid) returns void
-language sql security definer set search_path = '' as $$
-  insert into public.nominations (category_id, member_id, person_id, clip_id)
-  values (p_category, p_member, p_person, p_clip)
-  on conflict (category_id, member_id) do update
-    set person_id = excluded.person_id, clip_id = excluded.clip_id, created_at = now()
+-- How many more this member can choose in a category.
+create function private.nominations_left(p_category uuid, p_member uuid) returns integer
+language sql stable security definer set search_path = '' as $$
+  select (select nominations_per_category from public.nomination_rules()) - count(*)::integer
+    from public.nominations n
+   where n.category_id = p_category and n.member_id = p_member
+     and private.candidate_state(n.person_id, n.clip_id) <> 'gone'
 $$;
+
+-- Adds a choice. The ones that no longer count make room for it.
+create function private.save_nomination(p_category uuid, p_member uuid, p_person uuid, p_clip uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Two choices at once would not see each other.
+  perform pg_advisory_xact_lock(hashtextextended(p_member::text || p_category::text, 3));
+  delete from public.nominations n
+   where n.category_id = p_category and n.member_id = p_member
+     and private.candidate_state(n.person_id, n.clip_id) = 'gone';
+  if exists (
+    select 1 from public.nominations n
+     where n.category_id = p_category and n.member_id = p_member
+       and coalesce(n.person_id, n.clip_id) = coalesce(p_person, p_clip)
+  ) then
+    return;
+  end if;
+  if private.nominations_left(p_category, p_member) <= 0 then
+    raise exception 'too_many_nominations';
+  end if;
+  insert into public.nominations (category_id, member_id, person_id, clip_id)
+  values (p_category, p_member, p_person, p_clip);
+end $$;
+
+-- Takes back a choice, of a person or a clip.
+create function public.remove_nomination(p_category uuid, p_candidate uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_me uuid := private.require_member();
+begin
+  perform private.require_open_stage('nominations');
+  delete from public.nominations
+   where category_id = p_category and member_id = v_me and p_candidate in (person_id, clip_id);
+end $$;
 
 create function public.nominate_person(p_category uuid, p_person uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -169,5 +203,6 @@ grant execute on function
   public.list_nominations(),
   public.my_progress(),
   public.nominate_person(uuid, uuid),
-  public.nominate_new_person(uuid, text)
+  public.nominate_new_person(uuid, text),
+  public.remove_nomination(uuid, uuid)
 to authenticated;

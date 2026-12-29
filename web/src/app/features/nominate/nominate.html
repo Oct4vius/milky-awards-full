@@ -38,13 +38,7 @@
               {{ step.title }}
             </h2>
             <p class="wrap-anywhere">
-              @if (isDone(step)) {
-                {{ step.choice }}
-              } @else if (step.notice) {
-                {{ step.choice }}, pero ya no cuenta
-              } @else {
-                Sin nominar
-              }
+              {{ isDone(step) ? names(step) : 'Sin nominar' }}
             </p>
           </li>
         }
@@ -75,28 +69,41 @@
                 <p class="max-w-[56ch] text-lg wrap-anywhere">{{ description }}</p>
               }
               <p class="min-h-7 text-lg font-semibold wrap-anywhere" role="status">
-                @if (view.step.notice === 'person_gone') {
-                  Un admin sacó a {{ view.step.choice }} de la lista. Elige a otra persona.
-                } @else if (view.step.notice === 'clip_rejected') {
-                  Un admin rechazó «{{ view.step.choice }}». Elige otro clip o manda uno.
-                } @else if (view.step.clip_id) {
-                  Nominaste «{{ view.step.choice }}».
-                } @else if (view.step.person_id) {
-                  Nominaste a {{ view.step.choice }}.
-                } @else if (view.step.kind === 'person') {
-                  Todavía no has nominado a nadie aquí.
+                @if (isDone(view.step)) {
+                  Nominaste {{ view.step.kind === 'person' ? 'a ' : '' }}{{ names(view.step) }}.
+                  @if (view.left > 1) {
+                    Te caben {{ view.left }} más.
+                  } @else if (view.left === 1) {
+                    Te cabe 1 más.
+                  } @else {
+                    Son {{ view.step.chosen_ids.length }}, el tope: para cambiar, quita uno.
+                  }
                 } @else {
-                  Todavía no has escogido un clip aquí.
+                  {{
+                    view.step.kind === 'person'
+                      ? 'Todavía no has nominado a nadie aquí.'
+                      : 'Todavía no has escogido un clip aquí.'
+                  }}
+                  Puedes escoger hasta {{ view.left }}.
                 }
               </p>
+              @for (name of view.step.gone_names; track $index) {
+                <p class="font-semibold text-alarm wrap-anywhere">
+                  @if (view.step.kind === 'person') {
+                    Un admin sacó a {{ name }} de la lista, así que ya no cuenta.
+                  } @else {
+                    Un admin rechazó «{{ name }}», así que ya no cuenta.
+                  }
+                </p>
+              }
             </header>
 
             <!-- One picker per category: what was typed in one does not follow you to the next. -->
             @for (step of [view.step]; track step.category_id) {
               @if (step.kind === 'person') {
-                <app-person-picker [step]="step" />
+                <app-person-picker [step]="step" [rules]="view.rules" />
               } @else {
-                <app-clip-picker [step]="step" />
+                <app-clip-picker [step]="step" [rules]="view.rules" />
               }
             }
 
@@ -143,7 +150,7 @@
                   >
                     <span class="leading-tight font-bold wrap-anywhere">{{ step.title }}</span>
                     <span class="text-milk wrap-anywhere">{{
-                      isDone(step) ? step.choice : 'Te falta'
+                      isDone(step) ? names(step) : 'Te falta'
                     }}</span>
                   </a>
                 </li>

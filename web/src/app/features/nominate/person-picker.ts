@@ -1,19 +1,19 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Action } from '../../core/action';
 import { Session } from '../../core/session';
-import { NominationStep, Person } from '../../data/models';
+import { NominationRules, NominationStep, Person } from '../../data/models';
 import { Avatar } from '../../shared/avatar';
 import { ConfirmButton } from '../../shared/confirm-button';
 import { Notice } from '../../shared/notice';
-import { NominateStore } from './nominate-store';
-import { syncRadios } from './sync-radios';
+import { isFull, NominateStore } from './nominate-store';
+import { syncChoices } from './sync-choices';
 
 /** How a name is searched: without accents, capitals or extra spaces. */
 function fold(name: string): string {
   return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-/** Chooses someone from the list, or adds whoever is missing. */
+/** Chooses people from the list, or adds whoever is missing. */
 @Component({
   selector: 'app-person-picker',
   imports: [Avatar, ConfirmButton, Notice],
@@ -36,11 +36,11 @@ function fold(name: string): string {
           <label class="choice">
             <input
               class="sr-only"
-              type="radio"
-              name="person"
+              type="checkbox"
               [value]="person.id"
-              [checked]="person.id === step().person_id"
-              (change)="choose(person, group)"
+              [checked]="step().chosen_ids.includes(person.id)"
+              [disabled]="full() && !step().chosen_ids.includes(person.id)"
+              (change)="choose(person, $event, group)"
             />
             <app-avatar [name]="person.display_name" [url]="person.avatar_url" />
             <span class="min-w-0 font-semibold wrap-anywhere">{{ person.display_name }}</span>
@@ -55,13 +55,17 @@ function fold(name: string): string {
         @if (!found().length) {
           <p>No hay nadie con ese nombre.</p>
         }
-        <app-confirm-button
-          [label]="'Añadir a ' + name"
-          [question]="'¿Añadir a ' + name + ' y nominarlo aquí? Le saldrá a todo el mundo.'"
-          confirmLabel="Sí, añadir"
-          [disabled]="action.running()"
-          (confirmed)="add(name)"
-        />
+        @if (full()) {
+          <p class="font-semibold">Para añadir a alguien, quita antes a otro.</p>
+        } @else {
+          <app-confirm-button
+            [label]="'Añadir a ' + name"
+            [question]="'¿Añadir a ' + name + ' y nominarlo aquí? Le saldrá a todo el mundo.'"
+            confirmLabel="Sí, añadir"
+            [disabled]="action.running()"
+            (confirmed)="add(name)"
+          />
+        }
       </div>
     }
     @if (action.error(); as message) {
@@ -74,6 +78,8 @@ export class PersonPicker {
   private readonly session = inject(Session);
 
   readonly step = input.required<NominationStep>();
+  readonly rules = input.required<NominationRules>();
+  protected readonly full = computed(() => isFull(this.step(), this.rules()));
 
   protected readonly action = new Action();
   protected readonly query = signal('');
@@ -100,9 +106,10 @@ export class PersonPicker {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  protected async choose(person: Person, group: HTMLElement): Promise<void> {
-    await this.store.choosePerson(this.step().category_id, person);
-    syncRadios(group, this.step().person_id);
+  protected async choose(person: Person, event: Event, group: HTMLElement): Promise<void> {
+    const { checked } = event.target as HTMLInputElement;
+    await this.store.setPerson(this.step().category_id, person, checked);
+    syncChoices(group, this.step().chosen_ids);
   }
 
   protected async add(name: string): Promise<void> {

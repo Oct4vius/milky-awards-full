@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(51);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'jefa');
@@ -30,13 +30,14 @@ update public.editions set stage = 'nominations', nominations_close_at = now() +
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select results_eq('select done, total from my_progress()', 'values (0, 2)', 'everything is left');
 select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'nominates Luna');
-select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005')$$, 'changes to someone without an account');
+select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005')$$, 'and someone without an account');
 select results_eq(
-  'select category_id, title, description, kind, person_id, clip_id, choice, notice from list_nominations()',
+  'select category_id, title, description, kind, chosen_ids, chosen_names, gone_names from list_nominations()',
   $$values
-    ('d0000000-0000-0000-0000-000000000001'::uuid, 'Peor excusa', 'La más floja', 'person'::category_kind, 'b0000000-0000-0000-0000-000000000005'::uuid, null::uuid, 'Primo Juan', null::text),
-    ('d0000000-0000-0000-0000-000000000002'::uuid, 'Grito', null, 'moment'::category_kind, null, null, null, null)$$,
-  'reads the categories in order, with their own choice');
+    ('d0000000-0000-0000-0000-000000000001'::uuid, 'Peor excusa', 'La más floja', 'person'::category_kind,
+      '{b0000000-0000-0000-0000-000000000003,b0000000-0000-0000-0000-000000000005}'::uuid[], '{Luna,Primo Juan}'::text[], '{}'::text[]),
+    ('d0000000-0000-0000-0000-000000000002'::uuid, 'Grito', null, 'moment'::category_kind, '{}', '{}', '{}')$$,
+  'reads the categories in order, with their own choices');
 select results_eq('select done, total from my_progress()', 'values (1, 2)', 'one done');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002')$$, 'P0001', 'self_nomination', 'never oneself');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', gen_random_uuid())$$, 'P0001', 'person_not_found', 'only people in the list');
@@ -47,37 +48,56 @@ select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000004'
 -- Someone who is missing ----------------------------------------------------------------
 select isnt(nominate_new_person('d0000000-0000-0000-0000-000000000001', ' Vecina '), null, 'adds someone and nominates them');
 select is(
-  (select m.display_name from list_nominations() n join members m on m.id = n.person_id), 'Vecina', 'in one step');
+  (select chosen_names from list_nominations() limit 1), '{Luna,Primo Juan,Vecina}'::text[], 'in one step');
 select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'LUNA')$$, 'P0001', 'person_exists', 'not twice');
 select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000002', 'Fantasma')$$, 'P0001', 'wrong_kind', 'not in a category of moments');
 select is((select count(*) from members where display_name = 'Fantasma'), 0::bigint, 'and nobody is left behind');
 select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'Fulano')$$, 'P0001', 'person_exists', 'nor oneself through the back door');
 
+-- Up to four ------------------------------------------------------------------------------
+select lives_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'Cuarto')$$, 'a fourth one');
+select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001')$$, 'P0001', 'too_many_nominations', 'not a fifth');
+select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'Quinto')$$, 'P0001', 'too_many_nominations', 'not even someone new');
+select is((select count(*) from members where display_name = 'Quinto'), 0::bigint, 'who is not left behind');
+select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'choosing the same one again changes nothing');
+select lives_ok($$select remove_nomination('d0000000-0000-0000-0000-000000000001', (select id from members where display_name = 'Cuarto'))$$, 'takes one back');
+select is((select chosen_names from list_nominations() limit 1), '{Luna,Primo Juan,Vecina}'::text[], 'and only that one');
+select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002')$$, 'P0001', 'self_nomination', 'still never oneself');
+
 -- Secret --------------------------------------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
-select is((select count(*) from list_nominations() where person_id is not null), 0::bigint, 'Luna does not see what Fulano chose');
+select is((select count(*) from list_nominations() where chosen_ids <> '{}'), 0::bigint, 'Luna does not see what Fulano chose');
 select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002')$$, 'Luna nominates Fulano');
 select throws_ok('select * from nominations', '42501', null, 'members cannot read the table');
 select throws_ok('select * from clips', '42501', null, 'nor the clips');
+select lives_ok($$select remove_nomination('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005')$$, 'Luna can only take back her own');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select throws_ok('select * from nominations', '42501', null, 'admins cannot either');
 select throws_ok('select * from clips', '42501', null, 'neither one');
 select throws_ok($$delete from nominations$$, '42501', null, 'nor write it');
-select is((select count(*) from list_nominations() where person_id is not null), 0::bigint, 'an admin sees only their own');
+select is((select count(*) from list_nominations() where chosen_ids <> '{}'), 0::bigint, 'an admin sees only their own');
 select is(pg_get_function_result('public.list_nominations()'::regprocedure),
-  'TABLE(category_id uuid, title text, description text, kind category_kind, person_id uuid, clip_id uuid, choice text, notice text)',
+  'TABLE(category_id uuid, title text, description text, kind category_kind, chosen_ids uuid[], chosen_names text[], gone_names text[])',
   'no authors and no counts');
 
 -- Removed people ------------------------------------------------------------------------
 select admin_set_member_active((select id from members where display_name = 'Vecina'), false);
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select results_eq('select person_id, choice, notice from list_nominations() limit 1', $$values (null::uuid, 'Vecina', 'person_gone')$$, 'whoever chose them has to choose again');
-select results_eq('select done, total from my_progress()', 'values (0, 2)', 'it does not count as done');
+select results_eq('select chosen_names, gone_names from list_nominations() limit 1', $$values ('{Luna,Primo Juan}'::text[], '{Vecina}'::text[])$$, 'whoever chose them is told');
+select results_eq('select done, total from my_progress()', 'values (1, 2)', 'and the others still count');
+select remove_nomination('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003');
+select remove_nomination('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005');
+select results_eq('select done, total from my_progress()', 'values (0, 2)', 'a removed person alone does not count as done');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', (select id from members where display_name = 'Vecina'))$$, 'P0001', 'person_not_found', 'nobody can choose them now');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select admin_set_member_active((select id from members where display_name = 'Vecina'), true);
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select results_eq('select person_id is not null, notice from list_nominations() limit 1', $$values (true, null::text)$$, 'back in the list, back in the choice');
+select results_eq('select chosen_names, gone_names from list_nominations() limit 1', $$values ('{Vecina}'::text[], '{}'::text[])$$, 'back in the list, back in the choice');
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select admin_set_member_active((select id from members where display_name = 'Vecina'), false);
+select tests.act_as('a0000000-0000-0000-0000-000000000002');
+select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005');
+select results_eq('select chosen_names, gone_names from list_nominations() limit 1', $$values ('{Primo Juan}'::text[], '{}'::text[])$$, 'choosing again closes the matter');
 
 -- Who and when ---------------------------------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000004');
@@ -86,12 +106,14 @@ select throws_ok('select * from my_progress()', 'P0001', 'not_a_member', 'at all
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'P0001', 'not_a_member', 'and nominate nobody');
 
 select tests.act_as_owner();
-select is((select count(*) from public.nominations where member_id = 'b0000000-0000-0000-0000-000000000002'), 1::bigint, 'one nomination per person and category');
+select is((select count(*) from public.nominations where member_id = 'b0000000-0000-0000-0000-000000000002'), 1::bigint, 'nothing else is kept');
+select throws_ok($$insert into public.nominations (category_id, member_id, person_id) values ('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000005')$$, '23505', null, 'nobody counts twice for the same member');
 update public.editions set nominations_close_at = now() - interval '1 second' where year = 2026;
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'P0001', 'stage_closed', 'not after closing');
 select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'Tarde')$$, 'P0001', 'stage_closed', 'not someone new either');
-select results_eq('select * from nomination_rules()', $$values (4, 2, '{video/mp4,video/webm}'::text[], 20971520, 45, 3, 80, 5)$$, 'the numbers of the design');
+select throws_ok($$select remove_nomination('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005')$$, 'P0001', 'stage_closed', 'nor take anyone back');
+select results_eq('select * from nomination_rules()', $$values (4, 2, '{video/mp4,video/webm}'::text[], 20971520, 45, 3, 80, 5, 4)$$, 'the numbers of the design');
 
 select * from finish();
 rollback;

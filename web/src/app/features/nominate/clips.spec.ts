@@ -40,7 +40,7 @@ describe('Clips of a category', () => {
     const { fill, has } = await open(nominations);
     expect(has('Todavía no has escogido un clip aquí.')).toBe(true);
     await fill('El susto', true);
-    expect(nominations.steps[0].clip_id).toBe('susto');
+    expect(nominations.steps[0].chosen_ids).toEqual(['susto']);
     expect(has('Nominaste «El susto».')).toBe(true);
   });
 
@@ -113,7 +113,7 @@ describe('Clips of a category', () => {
     expect(has('Subiendo… 50 %')).toBe(true);
     expect(button('Mandar').disabled).toBe(true);
     arrive();
-    await vi.waitFor(() => expect(nominations.steps[0].choice).toBe('El susto'));
+    await vi.waitFor(() => expect(nominations.steps[0].chosen_names).toEqual(['El susto']));
     expect(nominations.requests).toHaveLength(1);
   });
 
@@ -135,8 +135,8 @@ describe('Clips of a category', () => {
 
   it('keeps what was written and the previous choice when it fails', async () => {
     const nominations = oneCategory([{ id: 'x', title: 'Las tres' }], {
-      clip_id: 'x',
-      choice: 'Las tres',
+      chosen_ids: ['x'],
+      chosen_names: ['Las tres'],
     });
     const { page, press, fill, pick, has } = await open(nominations);
     nominations.failure = new AppError('network');
@@ -149,7 +149,7 @@ describe('Clips of a category', () => {
     expect(has('Nominaste «Las tres».')).toBe(true);
   });
 
-  it('sends several without changing the choice', async () => {
+  it('sends several, and nominates them while there is room', async () => {
     const nominations = oneCategory();
     const { press, fill, has } = await open(nominations);
     const sendLink = async (title: string) => {
@@ -159,13 +159,19 @@ describe('Clips of a category', () => {
       await press('Mandar');
     };
     await press('Mandar un clip');
-    expect(has('Será tu nominado')).toBe(true);
+    expect(has('No listado')).toBe(true);
+    expect(has('Queda nominado al mandarlo')).toBe(true);
     await sendLink('El susto');
     await press('Mandar otro clip');
-    expect(has('No cambia lo que nominaste')).toBe(true);
     await sendLink('Las tres');
-    expect(nominations.clips).toHaveLength(2);
-    expect(has('Nominaste «El susto».')).toBe(true);
+    expect(has('Nominaste «El susto» y «Las tres».')).toBe(true);
+    for (const title of ['Tercero', 'Cuarto', 'Quinto']) {
+      await press('Mandar otro clip');
+      expect(has('no queda nominado')).toBe(title === 'Quinto');
+      await sendLink(title);
+    }
+    expect(nominations.clips).toHaveLength(5);
+    expect(nominations.steps[0].chosen_names).not.toContain('Quinto');
   });
 
   it('takes back a clip of mine after confirming, only while it waits', async () => {
@@ -175,7 +181,7 @@ describe('Clips of a category', () => {
         { title: 'Aprobado', mine: true },
         { title: 'De otro' },
       ],
-      { clip_id: 'w', choice: 'Esperando' },
+      { chosen_ids: ['w'], chosen_names: ['Esperando'] },
     );
     const { press, row, has } = await open(nominations);
     expect(has('Quitar', row('Aprobado'))).toBe(false);
@@ -213,8 +219,7 @@ describe('Clips of a category', () => {
 
   it('says that the chosen clip was rejected', async () => {
     const nominations = oneCategory([{ title: 'Mío', mine: true, status: 'rejected' }], {
-      choice: 'Mío',
-      notice: 'clip_rejected',
+      gone_names: ['Mío'],
     });
     const { has, page } = await open(nominations);
     expect(has('Un admin rechazó «Mío»')).toBe(true);

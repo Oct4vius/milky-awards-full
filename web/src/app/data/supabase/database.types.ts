@@ -301,6 +301,7 @@ export type Database = {
           category_id: string;
           clip_id: string | null;
           created_at: string;
+          id: string;
           member_id: string;
           person_id: string | null;
         };
@@ -309,6 +310,7 @@ export type Database = {
           category_id: string;
           clip_id?: string | null;
           created_at?: string;
+          id?: string;
           member_id: string;
           person_id?: string | null;
         };
@@ -316,6 +318,7 @@ export type Database = {
           category_id?: string;
           clip_id?: string | null;
           created_at?: string;
+          id?: string;
           member_id?: string;
           person_id?: string | null;
         };
@@ -513,12 +516,11 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           category_id: string;
-          choice: string;
-          clip_id: string;
+          chosen_ids: string[];
+          chosen_names: string[];
           description: string;
+          gone_names: string[];
           kind: Database['public']['Enums']['category_kind'];
-          notice: string;
-          person_id: string;
           title: string;
         }[];
       };
@@ -544,9 +546,11 @@ export type Database = {
           clips_per_category: number;
           finalists: number;
           min_candidates: number;
+          nominations_per_category: number;
         }[];
       };
       prepare_clip_upload: { Args: { p_category: string }; Returns: string };
+      remove_nomination: { Args: { p_candidate: string; p_category: string }; Returns: undefined };
       set_category_support: { Args: { p_category: string; p_supported: boolean }; Returns: number };
       submit_clip: {
         Args: {

@@ -11,7 +11,7 @@ Web privada de premios para un grupo de amigos. El grupo decide las categorías,
 | Etapa | Qué pasa |
 |---|---|
 | 1. `categories` | Se sugieren, un admin las aprueba y el grupo las apoya. Quedan **15**, contando las obligatorias |
-| 2. `nominations` | Cada persona nomina a un amigo o un clip por categoría. Pasan **4**, o más si empatan en el cuarto puesto |
+| 2. `nominations` | Cada persona nomina hasta **4** amigos o clips por categoría. Pasan **4**, o más si empatan en el cuarto puesto |
 | 3. `voting` | Un voto por persona y categoría |
 | 4. `gala` | Un admin comparte pantalla en Discord y la web revela los ganadores |
 
@@ -68,7 +68,7 @@ supabase/
 
 ## DRY
 
-- **Límites y reglas** (15 categorías, 4 finalistas, 20 MB, 45 segundos): en una sola función o restricción de Postgres. Si la web los necesita, los lee de ahí.
+- **Límites y reglas** (15 categorías, 4 nominaciones, 4 finalistas, 20 MB, 45 segundos): en una sola función o restricción de Postgres. Si la web los necesita, los lee de ahí.
 - **Tipos:** se derivan de `database.types.ts`, que se genera. No escribir a mano un tipo que ya existe.
 - **Textos de error:** solo en `core/error-messages.ts`.
 - **Permisos en SQL:** a través de `private.require_member()`, `private.require_admin()` y `private.require_open_stage()`, sin repetir la comprobación en cada función. Si un cambio de admin depende de un recuento, `private.lock_stage()` en lugar de `require_stage()`, nunca después.

@@ -48,14 +48,11 @@ export type CutLine = Omit<Functions['admin_preview_cut']['Returns'][number], 'o
 export type NominationRules = Functions['nomination_rules']['Returns'][number];
 
 type NominationRow = Functions['list_nominations']['Returns'][number];
-/** A category of the second stage with what this member chose, if anything. */
-export type NominationStep = Nullable<
-  Omit<NominationRow, 'notice'>,
-  'description' | 'person_id' | 'clip_id' | 'choice'
-> & {
-  /** Why the previous choice no longer stands. */
-  notice: 'person_gone' | 'clip_rejected' | null;
-};
+/**
+ * A category of the second stage with the people or clips that this member chose. `gone_names` are
+ * the ones that an admin took out since then.
+ */
+export type NominationStep = Nullable<NominationRow, 'description'>;
 
 /** How much of the current stage this member has done. */
 export type Progress = Functions['my_progress']['Returns'][number];

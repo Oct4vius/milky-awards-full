@@ -60,7 +60,7 @@ select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000002', ' E
 select results_eq(
   $$select title, path, youtube_id, status, mine from list_clips('d0000000-0000-0000-0000-000000000002')$$,
   $$values ('El susto', null::text, 'dQw4w9WgXcQ', 'pending'::clip_status, true)$$, 'and sees it waiting');
-select results_eq($$select clip_id is not null, notice from list_nominations() where kind = 'moment' limit 1$$, $$values (true, null::text)$$, 'it is their nomination');
+select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Grito'$$, $$values ('{El susto}'::text[], '{}'::text[])$$, 'it is one of their nominations');
 select results_eq('select done from my_progress()', 'values (1)', 'and counts as done');
 
 -- Uploading a file -----------------------------------------------------------------------
@@ -97,14 +97,14 @@ insert into paths select 'second', prepare_clip_upload('d0000000-0000-0000-0000-
 select tests.upload(tests.path('second'));
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Robo mejor', tests.path('second'), 10, null)$$, 'sends another');
 select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003') order by title$$, $$values ('Robo'), ('Robo mejor')$$, 'next to the first');
-select results_eq($$select choice from list_nominations() where title = 'Robo'$$, $$values ('Robo')$$, 'which is still their nomination');
+select results_eq($$select chosen_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo,Robo mejor}'::text[])$$, 'both nominated');
 insert into paths select 'first id', id from list_clips('d0000000-0000-0000-0000-000000000003') where title = 'Robo';
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select throws_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'P0001', 'clip_not_found', 'nobody else withdraws it');
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select lives_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'its author does, while it waits');
 select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003')$$, $$values ('Robo mejor')$$, 'and it is gone');
-select results_eq($$select clip_id, notice from list_nominations() where title = 'Robo'$$, $$values (null::uuid, null::text)$$, 'with its nomination');
+select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo mejor}'::text[], '{}'::text[])$$, 'with its nomination');
 select is_empty('select * from my_unused_uploads()', 'the old file is left alone for an hour');
 select tests.act_as_owner();
 update public.clip_uploads set created_at = now() - interval '2 hours';
@@ -137,7 +137,7 @@ select throws_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000002', 
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select withdraw_clip((select id from list_clips('d0000000-0000-0000-0000-000000000003')))$$, 'P0001', 'clip_already_approved', 'an approved clip stays: others may have chosen it');
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro ' || n, null, null, 'https://youtu.be/dQw4w9WgXcQ') from generate_series(1, 4) n$$, 'but its author can send more, up to five');
-select results_eq($$select choice from list_nominations() where title = 'Robo'$$, $$values ('Otro 1')$$, 'without a choice, the next one sent becomes it');
+select results_eq($$select chosen_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo mejor,Otro 1,Otro 2,Otro 3}'::text[])$$, 'the last one is sent, but there was no room to nominate it');
 select throws_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro 5', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'P0001', 'too_many_clips', 'not a sixth');
 select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'P0001', 'too_many_clips', 'and it says so before uploading');
 select lives_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000002')$$, 'each category has its own five');
@@ -150,7 +150,7 @@ update public.editions set nominations_close_at = now() - interval '1 second';
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select lives_ok($$select admin_review_clip((select id from admin_list_clips() where title = 'Robo mejor'), false)$$, 'an admin changes their mind');
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
-select results_eq($$select clip_id, notice from list_nominations() where title = 'Robo'$$, $$values (null::uuid, 'clip_rejected')$$, 'who chose it has to choose again');
+select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Robo'$$, $$values ('{}'::text[], '{Robo mejor}'::text[])$$, 'whoever chose it is told');
 select is(tests.sees(tests.path('second')), false, 'and cannot watch it');
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select tests.upload(tests.path('first'))$$, '42501', null, 'nobody uploads after closing');
@@ -165,7 +165,7 @@ select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Tercero', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'a rejected clip leaves room for another');
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'De Luna', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'whose choice was rejected sends one');
-select results_eq($$select choice, notice from list_nominations() where title = 'Robo'$$, $$values ('De Luna', null::text)$$, 'and that is their choice now');
+select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Robo'$$, $$values ('{De Luna}'::text[], '{}'::text[])$$, 'and that is their choice now');
 
 select tests.act_as_owner();
 update public.editions set stage = 'voting', voting_close_at = now() + interval '1 day';

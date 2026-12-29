@@ -88,8 +88,8 @@ begin
   return v_path;
 end $$;
 
--- Sends a clip, from an uploaded file or a YouTube link. It becomes the nomination of its author
--- only if they have none that stands: sending more must not change what they chose.
+-- Sends a clip, from an uploaded file or a YouTube link. Its author also nominates it, if they can
+-- choose more: sending one must not change what they chose.
 create function public.submit_clip(
   p_category uuid, p_title text, p_path text, p_seconds numeric, p_youtube_url text
 ) returns uuid
@@ -130,11 +130,7 @@ begin
   insert into public.clips (category_id, author_id, title, path, youtube_id)
   values (p_category, v_me, v_title, case when v_youtube_id is null then p_path end, v_youtube_id)
   returning id into v_id;
-  if not exists (
-    select 1 from public.nominations n
-     where n.category_id = p_category and n.member_id = v_me
-       and private.candidate_state(n.person_id, n.clip_id) in ('ready', 'pending')
-  ) then
+  if private.nominations_left(p_category, v_me) > 0 then
     perform private.save_nomination(p_category, v_me, null, v_id);
   end if;
   return v_id;

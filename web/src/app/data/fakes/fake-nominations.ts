@@ -14,6 +14,7 @@ import { PersonReader } from '../people';
 import { FULANO } from './fake-members';
 
 const CLIPS_PER_CATEGORY = 5;
+const NOMINATIONS_PER_CATEGORY = 4;
 let created = 0;
 
 export function aStep(changes: Partial<NominationStep> = {}): NominationStep {
@@ -23,10 +24,9 @@ export function aStep(changes: Partial<NominationStep> = {}): NominationStep {
     title: `Categoría ${created}`,
     description: null,
     kind: 'person',
-    person_id: null,
-    clip_id: null,
-    choice: null,
-    notice: null,
+    chosen_ids: [],
+    chosen_names: [],
+    gone_names: [],
     ...changes,
   };
 }
@@ -90,12 +90,13 @@ export class FakeNominations
       clip_title_min: 3,
       clip_title_max: 80,
       clips_per_category: CLIPS_PER_CATEGORY,
+      nominations_per_category: NOMINATIONS_PER_CATEGORY,
     };
   }
 
   async mine(): Promise<Progress | null> {
     if (this.steps.length === 0) return null;
-    const done = this.steps.filter((step) => step.person_id ?? step.clip_id).length;
+    const done = this.steps.filter((step) => step.chosen_ids.length).length;
     return { done, total: this.steps.length };
   }
 
@@ -108,7 +109,7 @@ export class FakeNominations
     if (person === FULANO.id) throw new AppError('self_nomination');
     const found = this.people.find(({ id }) => id === person);
     if (!found) throw new AppError('person_not_found');
-    this.choose(category, { person_id: person, choice: found.display_name });
+    this.choose(category, person, found.display_name);
   }
 
   async nominateNewPerson(category: string, name: string): Promise<string> {
@@ -119,7 +120,7 @@ export class FakeNominations
     }
     const person = aPerson(name.trim());
     this.people.push(person);
-    this.choose(category, { person_id: person.id, choice: person.display_name });
+    this.choose(category, person.id, person.display_name);
     return person.id;
   }
 
@@ -129,7 +130,12 @@ export class FakeNominations
     if (!found || (found.status !== 'approved' && !(found.mine && found.status === 'pending'))) {
       throw new AppError('clip_not_found');
     }
-    this.choose(category, { clip_id: clip, choice: found.title });
+    this.choose(category, clip, found.title);
+  }
+
+  async remove(category: string, candidate: string): Promise<void> {
+    await this.request(`remove ${candidate}`);
+    this.forget(this.step(category), candidate);
   }
 
   async inCategory(category: string): Promise<Clip[]> {
@@ -168,8 +174,7 @@ export class FakeNominations
     if (clip?.status === 'approved') throw new AppError('clip_already_approved');
     if (clip?.status !== 'pending') throw new AppError('clip_not_found');
     this.clips.splice(this.clips.indexOf(clip), 1);
-    const step = this.steps.find(({ clip_id }) => clip_id === id);
-    if (step) this.choose(step.category_id, { choice: null });
+    for (const step of this.steps) this.forget(step, id);
   }
 
   async toReview(): Promise<ClipToReview[]> {
@@ -192,14 +197,33 @@ export class FakeNominations
     if (mine.length >= CLIPS_PER_CATEGORY) throw new AppError('too_many_clips');
     const clip = aClip({ ...changes, category_id: category, mine: true, status: 'pending' });
     this.clips.push(clip);
-    const step = this.steps.find(({ category_id }) => category_id === category);
-    if (!step?.clip_id) this.choose(category, { clip_id: clip.id, choice: clip.title });
+    if (this.step(category).chosen_ids.length < NOMINATIONS_PER_CATEGORY) {
+      this.choose(category, clip.id, clip.title);
+    }
   }
 
-  private choose(category: string, choice: Partial<NominationStep>): void {
+  private step(category: string): NominationStep {
     const step = this.steps.find(({ category_id }) => category_id === category);
     if (!step) throw new AppError('category_not_found');
-    Object.assign(step, { person_id: null, clip_id: null, notice: null }, choice);
+    return step;
+  }
+
+  private choose(category: string, id: string, name: string): void {
+    const step = this.step(category);
+    step.gone_names = [];
+    if (step.chosen_ids.includes(id)) return;
+    if (step.chosen_ids.length >= NOMINATIONS_PER_CATEGORY) {
+      throw new AppError('too_many_nominations');
+    }
+    step.chosen_ids.push(id);
+    step.chosen_names.push(name);
+  }
+
+  private forget(step: NominationStep, id: string): void {
+    const at = step.chosen_ids.indexOf(id);
+    if (at < 0) return;
+    step.chosen_ids.splice(at, 1);
+    step.chosen_names.splice(at, 1);
   }
 
   private async request(name: string): Promise<void> {

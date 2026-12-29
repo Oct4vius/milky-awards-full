@@ -39,6 +39,9 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await member.getByRole('button', { name: 'Añadir a Compadre Nuevo' }).click();
     await member.getByRole('button', { name: 'Sí, añadir' }).click();
     await status(member, 'Nominaste a Compadre Nuevo');
+    await member.getByLabel('Busca a alguien').fill('');
+    await member.getByText('Zutano', { exact: true }).click();
+    await status(member, 'Nominaste a Compadre Nuevo y Zutano. Te caben 2 más.');
   });
 
   await test.step('and sends a clip, which waits for an admin', async () => {
@@ -53,17 +56,19 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await status(member, 'Llevas 2 de 7');
   });
 
-  await test.step('sends another, which does not change the choice, and takes it back', async () => {
+  await test.step('sends another, which is nominated too, and takes it back', async () => {
+    // Its card, not its name in the list of all the categories.
+    const regret = member.locator('fieldset').getByRole('listitem').filter({ hasText: 'Me arrepentí' });
     await member.getByRole('button', { name: 'Mandar otro clip' }).click();
     await member.getByLabel('Título').fill('Me arrepentí');
     await member.getByText('Enlace de YouTube').click();
     await member.getByLabel('Pega el enlace').fill('https://youtu.be/dQw4w9WgXcQ');
     await member.getByRole('button', { name: 'Mandar', exact: true }).click();
-    await expect(card(member, 'Me arrepentí')).toContainText('Lo mandaste tú');
-    await status(member, `Nominaste «${CLIP}»`);
-    await card(member, 'Me arrepentí').getByRole('button', { name: 'Quitar' }).click();
+    await expect(regret).toContainText('Lo mandaste tú');
+    await status(member, `Nominaste «${CLIP}» y «Me arrepentí»`);
+    await regret.getByRole('button', { name: 'Quitar' }).click();
     await member.getByRole('button', { name: 'Sí, quitar' }).click();
-    await expect(card(member, 'Me arrepentí')).toHaveCount(0);
+    await expect(regret).toHaveCount(0);
     await expect(member.getByRole('button', { name: `Ver ${CLIP}` })).toBeVisible();
   });
 

@@ -7,7 +7,7 @@ export abstract class ClipReader {
   abstract url(path: string): Promise<string>;
 }
 
-/** A clip that is sent also becomes the nomination of whoever has none in that category. */
+/** Whoever sends a clip also nominates it, if they can choose more in that category. */
 export abstract class ClipSubmitter {
   /** `progress` gets how much is uploaded, from 0 to 1. */
   abstract submitFile(

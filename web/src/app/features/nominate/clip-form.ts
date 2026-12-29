@@ -31,6 +31,11 @@ import { readVideo } from './read-video';
           </label>
         </div>
       </fieldset>
+      <p>
+        <strong>Mejor por YouTube</strong>, que así no ocupa espacio. Súbelo como
+        <strong>«No listado»</strong> y pega el enlace: solo lo ve quien lo tenga. En «Privado» no
+        lo podría ver nadie más, ni saldría en la gala.
+      </p>
       @if (model().source === 'file') {
         <div>
           <label class="mb-1 block font-semibold" for="clip-file">Escoge el video</label>
@@ -60,9 +65,9 @@ import { readVideo } from './read-video';
       }
       <p>
         @if (nominates()) {
-          Será tu nominado aquí.
+          Queda nominado al mandarlo.
         } @else {
-          No cambia lo que nominaste: si prefieres este, elígelo después.
+          Ya no te caben más nominados, así que este no queda nominado: si lo prefieres, quita otro.
         }
         <strong>Los admins verán que lo mandaste tú</strong>; el resto del grupo, no.
       </p>
@@ -98,7 +103,7 @@ export class ClipForm {
   /** Its category. */
   readonly category = input.required<string>();
   readonly rules = input.required<NominationRules>();
-  /** Whether it will be the nomination, for whoever has none. */
+  /** Whether there is room to nominate it too. */
   readonly nominates = input.required<boolean>();
   /** The clip was sent, or the person changed their mind. */
   readonly closed = output<void>();

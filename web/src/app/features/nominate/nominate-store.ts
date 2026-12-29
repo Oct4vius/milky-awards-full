@@ -2,17 +2,36 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
 import { AppError } from '../../data/app-error';
 import { ClipSubmitter } from '../../data/clips';
-import { Clip, NominationStep, Person, VideoFile } from '../../data/models';
+import { Clip, NominationRules, NominationStep, Person, VideoFile } from '../../data/models';
 import { NominationReader, Nominator } from '../../data/nominations';
 import { PersonReader } from '../../data/people';
 
 /** What was on the page is no longer there. */
 const GONE = ['person_not_found', 'clip_not_found', 'category_not_found'];
 
-type Choice = Partial<Pick<NominationStep, 'person_id' | 'clip_id' | 'choice'>>;
-
 export function isDone(step: NominationStep): boolean {
-  return !!(step.person_id ?? step.clip_id);
+  return step.chosen_ids.length > 0;
+}
+
+/** Whether this member cannot choose more here. */
+export function isFull(step: NominationStep, rules: NominationRules): boolean {
+  return step.chosen_ids.length >= rules.nominations_per_category;
+}
+
+function without(step: NominationStep, id: string): NominationStep {
+  const others = <T>(list: T[]) => list.filter((_, at) => step.chosen_ids[at] !== id);
+  return { ...step, chosen_ids: others(step.chosen_ids), chosen_names: others(step.chosen_names) };
+}
+
+/** Choosing again also settles whatever an admin had taken out. */
+function including(step: NominationStep, id: string, name: string): NominationStep {
+  const rest = without(step, id);
+  return {
+    ...rest,
+    chosen_ids: [...rest.chosen_ids, id],
+    chosen_names: [...rest.chosen_names, name],
+    gone_names: [],
+  };
 }
 
 /** State of the nominations page. */
@@ -25,6 +44,7 @@ export class NominateStore {
   private readonly editions = inject(EditionStore);
 
   private readonly _steps = signal<NominationStep[] | null>(null);
+  private readonly _rules = signal<NominationRules | null>(null);
   private readonly _people = signal<Person[]>([]);
   private readonly _error = signal<unknown>(null);
   private readonly _failure = signal<unknown>(null);
@@ -34,6 +54,8 @@ export class NominateStore {
   private readonly queue = new Map<string, Promise<void>>();
 
   readonly people = this._people.asReadonly();
+  /** Null until loaded. */
+  readonly rules = this._rules.asReadonly();
   /** Every category in order. Null until loaded. */
   readonly steps = this._steps.asReadonly();
   /** Why the page could not load. */
@@ -51,9 +73,14 @@ export class NominateStore {
   async load(): Promise<void> {
     this._error.set(null);
     try {
-      const [steps, people] = await Promise.all([this.reader.list(), this.peopleReader.everyone()]);
+      const [steps, people, rules] = await Promise.all([
+        this.reader.list(),
+        this.peopleReader.everyone(),
+        this.reader.rules(),
+      ]);
       for (const step of steps) this.saved.set(step.category_id, step);
       this._people.set(people);
+      this._rules.set(rules);
       this._steps.set(steps);
     } catch (error) {
       this._error.set(error);
@@ -64,14 +91,16 @@ export class NominateStore {
     this._failure.set(null);
   }
 
-  choosePerson(category: string, person: Person): Promise<void> {
-    const choice = { person_id: person.id, choice: person.display_name };
-    return this.choose(category, choice, () => this.nominator.nominatePerson(category, person.id));
+  /** Chooses someone, or takes them back. */
+  setPerson(category: string, { id, display_name }: Person, chosen: boolean): Promise<void> {
+    return this.set(category, id, display_name, chosen, () =>
+      this.nominator.nominatePerson(category, id),
+    );
   }
 
-  chooseClip(category: string, clip: Clip): Promise<void> {
-    const choice = { clip_id: clip.id, choice: clip.title };
-    return this.choose(category, choice, () => this.nominator.nominateClip(category, clip.id));
+  /** Chooses a clip, or takes it back. */
+  setClip(category: string, { id, title }: Clip, chosen: boolean): Promise<void> {
+    return this.set(category, id, title, chosen, () => this.nominator.nominateClip(category, id));
   }
 
   // These change the candidates. They reject with an `AppError` if it could not be done.
@@ -109,31 +138,37 @@ export class NominateStore {
     await this.load();
   }
 
-  /** Shows the choice at once and saves it. If it fails, the previous one comes back. */
-  private async choose(category: string, choice: Choice, save: () => Promise<void>): Promise<void> {
-    const before = this._steps()?.find((step) => step.category_id === category);
-    if (!before) return;
-    const after = { ...before, person_id: null, clip_id: null, notice: null, ...choice };
-    this.put(after);
+  /** Shows the change at once and saves it. If it fails, only that change is undone. */
+  private async set(
+    category: string,
+    id: string,
+    name: string,
+    chosen: boolean,
+    nominate: () => Promise<void>,
+  ): Promise<void> {
+    const shown = this._steps()?.find((step) => step.category_id === category);
+    if (!shown) return;
+    const change = (step: NominationStep) =>
+      chosen ? including(step, id, name) : without(step, id);
+    const save = chosen ? nominate : () => this.nominator.remove(category, id);
+    this.put(change(shown));
     this._failure.set(null);
 
     const saving = (this.queue.get(category) ?? Promise.resolve()).then(save);
     const settled = saving.catch(() => {});
     this.queue.set(category, settled);
-    const isLast = () => this.queue.get(category) === settled;
+    let gone = false;
     try {
       await saving;
-      this.saved.set(category, after);
-      if (isLast()) {
-        this.put(after); // a list that was on its way may have brought the old one
-        this._failure.set(null);
-      }
+      this.saved.set(category, change(this.saved.get(category)!));
     } catch (error) {
-      if (isLast()) this.put(this.saved.get(category)!);
       this._failure.set(error);
       void this.editions.reloadIfMoved(error);
-      if (error instanceof AppError && GONE.includes(error.code)) await this.load();
+      gone = error instanceof AppError && GONE.includes(error.code);
     }
+    // Until the last change arrives, the page is ahead of what is saved.
+    if (this.queue.get(category) === settled) this.put(this.saved.get(category)!);
+    if (gone) await this.load();
   }
 
   private put(step: NominationStep): void {
