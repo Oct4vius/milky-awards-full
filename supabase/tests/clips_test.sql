@@ -1,5 +1,5 @@
 begin;
-select plan(77);
+select plan(76);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'jefa');
@@ -98,13 +98,11 @@ select tests.upload(tests.path('second'));
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Robo mejor', tests.path('second'), 10, null)$$, 'sends another');
 select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003') order by title$$, $$values ('Robo'), ('Robo mejor')$$, 'next to the first');
 select results_eq($$select chosen_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo,Robo mejor}'::text[])$$, 'both nominated');
-insert into paths select 'first id', id from list_clips('d0000000-0000-0000-0000-000000000003') where title = 'Robo';
-select tests.act_as('a0000000-0000-0000-0000-000000000003');
-select throws_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'P0001', 'clip_not_found', 'nobody else withdraws it');
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select lives_ok($$select admin_review_clip((select id from admin_list_clips() where title = 'Robo'), false)$$, 'an admin rejects the first');
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select lives_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'its author does, while it waits');
-select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003')$$, $$values ('Robo mejor')$$, 'and it is gone');
-select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo mejor}'::text[], '{}'::text[])$$, 'with its nomination');
+select results_eq($$select title, status from list_clips('d0000000-0000-0000-0000-000000000003') order by title$$, $$values ('Robo', 'rejected'::clip_status), ('Robo mejor', 'pending')$$, 'its author can tell');
+select results_eq($$select chosen_names, gone_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo mejor}'::text[], '{Robo}'::text[])$$, 'and their nomination no longer counts');
 select is_empty('select * from my_unused_uploads()', 'the old file is left alone for an hour');
 select tests.act_as_owner();
 update public.clip_uploads set created_at = now() - interval '2 hours';
@@ -135,7 +133,7 @@ select lives_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000003', (
 select throws_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000002', (select id from list_clips('d0000000-0000-0000-0000-000000000003')))$$, 'P0001', 'clip_not_found', 'only in its category');
 
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select throws_ok($$select withdraw_clip((select id from list_clips('d0000000-0000-0000-0000-000000000003')))$$, 'P0001', 'clip_already_approved', 'an approved clip stays: others may have chosen it');
+select throws_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000002', (select id from list_clips('d0000000-0000-0000-0000-000000000002')))$$, 'P0001', 'clip_not_found', 'nobody chooses a clip that waits, not even its author');
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro ' || n, null, null, 'https://youtu.be/dQw4w9WgXcQ') from generate_series(1, 4) n$$, 'but its author can send more, up to five');
 select results_eq($$select chosen_names from list_nominations() where title = 'Robo'$$, $$values ('{Robo mejor,Otro 1,Otro 2,Otro 3}'::text[])$$, 'the last one is sent, but there was no room to nominate it');
 select throws_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro 5', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'P0001', 'too_many_clips', 'not a sixth');
@@ -155,7 +153,7 @@ select is(tests.sees(tests.path('second')), false, 'and cannot watch it');
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select tests.upload(tests.path('first'))$$, '42501', null, 'nobody uploads after closing');
 select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'P0001', 'stage_closed', 'nor prepares it');
-select throws_ok($$select withdraw_clip((select id from list_clips('d0000000-0000-0000-0000-000000000003') where title = 'Otro 1'))$$, 'P0001', 'stage_closed', 'nor withdraws');
+select throws_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000003', gen_random_uuid())$$, 'P0001', 'stage_closed', 'nor nominates');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select is(tests.remove(tests.path('second')), 1::bigint, 'an admin frees the space of a rejected clip');
 

@@ -103,7 +103,7 @@ export class NominateStore {
     return this.set(category, id, title, chosen, () => this.nominator.nominateClip(category, id));
   }
 
-  // These change the candidates. They reject with an `AppError` if it could not be done.
+  // These bring a new candidate. They reject with an `AppError` if it could not be added.
 
   addPerson(category: string, name: string): Promise<void> {
     return this.change(category, () => this.nominator.nominateNewPerson(category, name));
@@ -120,10 +120,6 @@ export class NominateStore {
     progress: (part: number) => void,
   ): Promise<void> {
     return this.change(category, () => this.submitter.submitFile(category, title, video, progress));
-  }
-
-  withdrawClip(category: string, clip: Clip): Promise<void> {
-    return this.change(category, () => this.submitter.withdraw(clip));
   }
 
   private async change(category: string, work: () => Promise<unknown>): Promise<void> {

@@ -50,26 +50,22 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await member.getByLabel('Título').fill(CLIP);
     await member.getByLabel('Escoge el video').setInputFiles(join(__dirname, 'clip.webm'));
     await member.getByRole('button', { name: 'Mandar', exact: true }).click();
-    await status(member, 'Falta que un admin lo mire');
+    await status(member, 'Falta que un admin lo apruebe');
     await status(member, `Nominaste «${CLIP}»`);
     await member.reload();
     await status(member, 'Llevas 2 de 7');
   });
 
-  await test.step('sends another, which is nominated too, and takes it back', async () => {
-    // Its card, not its name in the list of all the categories.
-    const regret = member.locator('fieldset').getByRole('listitem').filter({ hasText: 'Me arrepentí' });
+  await test.step('sends another, and neither competes yet', async () => {
     await member.getByRole('button', { name: 'Mandar otro clip' }).click();
-    await member.getByLabel('Título').fill('Me arrepentí');
+    await member.getByLabel('Título').fill('Otra toma');
     await member.getByText('Enlace de YouTube').click();
     await member.getByLabel('Pega el enlace').fill('https://youtu.be/dQw4w9WgXcQ');
     await member.getByRole('button', { name: 'Mandar', exact: true }).click();
-    await expect(regret).toContainText('Lo mandaste tú');
-    await status(member, `Nominaste «${CLIP}» y «Me arrepentí»`);
-    await regret.getByRole('button', { name: 'Quitar' }).click();
-    await member.getByRole('button', { name: 'Sí, quitar' }).click();
-    await expect(regret).toHaveCount(0);
-    await expect(member.getByRole('button', { name: `Ver ${CLIP}` })).toBeVisible();
+    await status(member, 'Mandaste «Otra toma»');
+    await status(member, `Mandaste «${CLIP}»`);
+    await status(member, `Nominaste «${CLIP}» y «Otra toma»`);
+    await expect(member.getByRole('button', { name: /^Ver / })).toHaveCount(1);
   });
 
   await test.step('nobody else sees it yet, not even an admin who nominates', async () => {
@@ -87,10 +83,17 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await card(admin, CLIP).getByRole('button', { name: 'Aprobar' }).click();
     await expect(card(admin, CLIP).getByRole('button', { name: 'Aprobar' })).toHaveCount(0);
 
-    const other = card(admin, 'A las tres de la mañana');
-    await other.getByRole('button', { name: 'Rechazar' }).click();
-    await other.getByRole('button', { name: 'Sí, rechazar' }).click();
+    for (const title of ['A las tres de la mañana', 'Otra toma']) {
+      const other = card(admin, title);
+      await other.getByRole('button', { name: 'Rechazar' }).click();
+      await other.getByRole('button', { name: 'Sí, rechazar' }).click();
+      await expect(other).toHaveCount(0);
+    }
     await status(admin, 'No queda ninguno por revisar');
+
+    await member.reload();
+    await status(member, 'Un admin rechazó «Otra toma»');
+    await expect(member.getByRole('button', { name: `Ver ${CLIP}` })).toBeVisible();
   });
 
   await test.step('someone invited late nominates that clip', async () => {

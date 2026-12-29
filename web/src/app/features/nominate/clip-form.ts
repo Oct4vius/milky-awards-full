@@ -65,7 +65,7 @@ import { readVideo } from './read-video';
       }
       <p>
         @if (nominates()) {
-          Queda nominado al mandarlo.
+          Cuando un admin lo apruebe, saldrá aquí y contará como nominado tuyo.
         } @else {
           Ya no te caben más nominados, así que este no queda nominado: si lo prefieres, quita otro.
         }

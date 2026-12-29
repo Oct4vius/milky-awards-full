@@ -563,7 +563,6 @@ export type Database = {
         Returns: string;
       };
       suggest_category: { Args: { p_description: string; p_title: string }; Returns: string };
-      withdraw_clip: { Args: { p_clip: string }; Returns: undefined };
     };
     Enums: {
       category_kind: 'person' | 'moment';

@@ -17,8 +17,6 @@ export abstract class ClipSubmitter {
     progress: (part: number) => void,
   ): Promise<void>;
   abstract submitLink(category: string, title: string, url: string): Promise<void>;
-  /** Takes back a clip of one's own that nobody has reviewed. */
-  abstract withdraw(clip: Clip): Promise<void>;
 }
 
 export abstract class ClipAdmin {

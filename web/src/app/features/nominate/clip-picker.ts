@@ -1,10 +1,8 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
-import { Action } from '../../core/action';
 import { errorMessage } from '../../core/error-messages';
 import { ClipReader } from '../../data/clips';
 import { Clip, NominationRules, NominationStep } from '../../data/models';
 import { ClipPlayer } from '../../shared/clip-player';
-import { ConfirmButton } from '../../shared/confirm-button';
 import { Notice } from '../../shared/notice';
 import { ClipForm } from './clip-form';
 import { isFull, NominateStore } from './nominate-store';
@@ -13,7 +11,7 @@ import { syncChoices } from './sync-choices';
 /** Chooses clips of a category, or sends more. */
 @Component({
   selector: 'app-clip-picker',
-  imports: [ClipForm, ClipPlayer, ConfirmButton, Notice],
+  imports: [ClipForm, ClipPlayer, Notice],
   template: `
     @if (clips.hasValue()) {
       @if (shown().length) {
@@ -47,32 +45,25 @@ import { syncChoices } from './sync-choices';
                   </span>
                 </label>
                 @if (clip.mine) {
-                  <p>
-                    Lo mandaste tú.
-                    @if (clip.status === 'pending') {
-                      Falta que un admin lo mire.
-                    }
-                  </p>
-                  @if (clip.status === 'pending') {
-                    <app-confirm-button
-                      label="Quitar"
-                      [question]="'¿Quitar «' + clip.title + '»? Se borra.'"
-                      confirmLabel="Sí, quitar"
-                      [disabled]="action.running()"
-                      (confirmed)="withdraw(clip)"
-                    />
-                  }
+                  <p>Lo mandaste tú.</p>
                 }
               </li>
             }
           </ul>
         </fieldset>
       } @else {
-        <p class="text-lg">Nadie ha mandado un clip aquí. Manda tú el primero.</p>
+        <p class="text-lg">Todavía no hay clips aprobados aquí.</p>
       }
 
-      @if (action.error(); as message) {
-        <app-notice class="mt-6">{{ message }}</app-notice>
+      @if (waiting().length) {
+        <ul class="mt-8 flex flex-col gap-2">
+          @for (clip of waiting(); track clip.id) {
+            <li class="wrap-anywhere">
+              <strong>Mandaste «{{ clip.title }}».</strong> Falta que un admin lo apruebe para que
+              salga aquí.
+            </li>
+          }
+        </ul>
       }
       @if (sending()) {
         <app-clip-form
@@ -115,13 +106,13 @@ export class ClipPicker {
     const error = this.clips.error();
     return error ? errorMessage(error) : null;
   });
-  protected readonly shown = computed(() =>
-    this.clips.hasValue() ? this.clips.value().filter((clip) => clip.status !== 'rejected') : [],
-  );
+  protected readonly shown = this.withStatus('approved');
+  /** One's own that nobody has reviewed: they do not compete yet. */
+  protected readonly waiting = this.withStatus('pending');
   /** How many of these are one's own. */
-  protected readonly mine = computed(() => this.shown().filter((clip) => clip.mine).length);
-
-  protected readonly action = new Action();
+  protected readonly mine = computed(
+    () => [...this.shown(), ...this.waiting()].filter((clip) => clip.mine).length,
+  );
 
   protected readonly playing = signal<string | null>(null);
   protected readonly sending = signal(false);
@@ -141,13 +132,14 @@ export class ClipPicker {
     if (this.store.failure()) this.clips.reload(); // it may be gone
   }
 
-  protected async withdraw(clip: Clip): Promise<void> {
-    await this.action.run(() => this.store.withdrawClip(this.step().category_id, clip));
-    this.clips.reload();
-  }
-
   protected close(): void {
     this.sending.set(false);
     this.clips.reload();
+  }
+
+  private withStatus(status: Clip['status']) {
+    return computed(() =>
+      this.clips.hasValue() ? this.clips.value().filter((clip) => clip.status === status) : [],
+    );
   }
 }

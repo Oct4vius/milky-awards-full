@@ -53,15 +53,8 @@ const MESSAGES = new Map<string, string>([
   ],
   ['clip_missing', 'El video no llegó completo. Mándalo otra vez.'],
   ['too_many_nominations', 'Ya escogiste todos los que se puede aquí. Quita uno primero.'],
-  [
-    'too_many_clips',
-    'Ya mandaste todos los clips que se puede aquí. Quita uno que esté esperando.',
-  ],
+  ['too_many_clips', 'Ya mandaste todos los clips que se puede aquí.'],
   ['clip_not_found', 'Ese clip ya no se puede elegir. Elige otro.'],
-  [
-    'clip_already_approved',
-    'Tu clip ya está aprobado y otros lo pueden haber elegido. Ese se queda.',
-  ],
   ['pending_clips', 'Quedan clips sin revisar. Apruébalos o recházalos primero.'],
   [
     'not_enough_candidates',

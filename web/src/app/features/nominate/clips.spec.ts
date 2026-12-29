@@ -56,7 +56,7 @@ describe('Clips of a category', () => {
   it('sends a YouTube link, warning that admins see who did', async () => {
     const nominations = oneCategory();
     const { press, fill, has } = await open(nominations);
-    expect(has('Nadie ha mandado un clip aquí')).toBe(true);
+    expect(has('Todavía no hay clips aprobados aquí')).toBe(true);
     await press('Mandar un clip');
     expect(has('Los admins verán que lo mandaste tú')).toBe(true);
     await fill('Título', 'El susto');
@@ -64,7 +64,7 @@ describe('Clips of a category', () => {
     await fill('Pega el enlace', 'https://youtu.be/dQw4w9WgXcQ');
     await press('Mandar');
     expect(has('Nominaste «El susto».')).toBe(true);
-    expect(has('Falta que un admin lo mire')).toBe(true);
+    expect(has('Falta que un admin lo apruebe')).toBe(true);
     expect(has('Título')).toBe(false);
   });
 
@@ -160,7 +160,7 @@ describe('Clips of a category', () => {
     };
     await press('Mandar un clip');
     expect(has('No listado')).toBe(true);
-    expect(has('Queda nominado al mandarlo')).toBe(true);
+    expect(has('contará como nominado tuyo')).toBe(true);
     await sendLink('El susto');
     await press('Mandar otro clip');
     await sendLink('Las tres');
@@ -174,33 +174,16 @@ describe('Clips of a category', () => {
     expect(nominations.steps[0].chosen_names).not.toContain('Quinto');
   });
 
-  it('takes back a clip of mine after confirming, only while it waits', async () => {
-    const nominations = oneCategory(
-      [
-        { id: 'w', title: 'Esperando', mine: true, status: 'pending' },
-        { title: 'Aprobado', mine: true },
-        { title: 'De otro' },
-      ],
-      { chosen_ids: ['w'], chosen_names: ['Esperando'] },
-    );
-    const { press, row, has } = await open(nominations);
-    expect(has('Quitar', row('Aprobado'))).toBe(false);
-    expect(has('Quitar', row('De otro'))).toBe(false);
-    await press('Quitar', row('Esperando'));
-    expect(nominations.clips).toHaveLength(3);
-    await press('Sí, quitar', row('Esperando'));
-    expect(nominations.clips).toHaveLength(2);
-    expect(has('Esperando')).toBe(false);
-    expect(has('Todavía no has escogido un clip aquí.')).toBe(true);
-  });
-
-  it('says why a clip could not be taken back', async () => {
-    const nominations = oneCategory([{ title: 'Mío', mine: true, status: 'pending' }]);
-    const { press, has } = await open(nominations);
-    nominations.clips[0].status = 'approved';
-    await press('Quitar');
-    await press('Sí, quitar');
-    expect(has('ya está aprobado')).toBe(true);
+  it('only says that a clip of mine is waiting: it does not compete yet', async () => {
+    const nominations = oneCategory([
+      { title: 'Esperando', mine: true, status: 'pending' },
+      { title: 'De otro' },
+    ]);
+    const { page, has } = await open(nominations);
+    expect(has('Mandaste «Esperando».')).toBe(true);
+    expect(has('Falta que un admin lo apruebe')).toBe(true);
+    expect(page.querySelectorAll('app-clip-player')).toHaveLength(1);
+    expect(page.querySelectorAll('fieldset input[type=checkbox]')).toHaveLength(1);
     expect(has('Quitar')).toBe(false);
   });
 

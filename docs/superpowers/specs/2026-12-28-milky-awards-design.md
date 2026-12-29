@@ -53,7 +53,7 @@ Una edición por año. Siempre está en una de estas etapas:
 - **De persona:** **[Tú]** elige a alguien de la lista de invitados, nunca a sí misma. Si falta alguien, **cualquiera** escribe su nombre y lo nomina al momento; desde ahí sale para todos.
 - Una persona añadida así no puede entrar en la web mientras un admin no le ponga su usuario de Discord. No se repiten nombres iguales, y los admins pueden corregirla o sacarla. No se guarda quién la añadió, porque eso diría quién la nominó.
 - Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió lo ve y le queda ese hueco libre.
-- **De momento:** añade un clip o apoya uno ya aprobado. **[Tú]** Cada persona puede mandar varios. Los que manda quedan nominados mientras le quepan más.
+- **De momento:** añade un clip o apoya uno ya aprobado. **[Tú]** Cada persona puede mandar varios. Los que manda quedan nominados mientras le quepan más. **[Tú]** Hasta que un admin lo aprueba, un clip no sale entre los candidatos: quien lo mandó solo ve que está esperando.
 - Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, aunque ya estuviera aprobado, sus nominaciones dejan de contar y quienes lo eligieron lo ven y les queda ese hueco libre. Rechazar no se deshace.
 - No se muestran recuentos ni quién nominó a quién, tampoco a los admins. Haber mandado un clip no dice a quién se nominó al final: se puede cambiar.
 - Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
@@ -180,7 +180,7 @@ La apariencia se decide con bocetos antes de programar la gala. Punto de partida
 El plan gratis de Supabase da 1 GB de almacenamiento, 50 MB por archivo y unos 5 GB de descarga al mes, más otros 5 GB si salen de la caché.
 
 - Archivos MP4 o WebM de hasta **20 MB y 45 segundos**, o un enlace de YouTube. Otros enlaces no se aceptan en esta versión, porque no podemos asegurar que se reproduzcan en la gala.
-- Hasta 5 clips por persona y categoría, sin contar los rechazados. El tope cuida el espacio, que es de 1 GB para todo el grupo. Quien lo mandó puede quitar uno mientras espera; aprobado se queda, porque otros pueden haberlo nominado.
+- Hasta 5 clips por persona y categoría, sin contar los rechazados. El tope cuida el espacio, que es de 1 GB para todo el grupo. Un clip mandado no se quita: si es un error, un admin lo rechaza.
 - **[Tú]** El formulario recomienda YouTube, en «No listado», para no gastar espacio. En «Privado» no serviría: nadie más podría ver el video.
 - Los archivos que ya no usa ningún clip los borran su autor o un admin. Nadie más: Supabase le dice a quien borra de quién era.
 - La duración la mide la web al elegir el archivo; Postgres no puede abrir un video. Quien se la salte se topa con el admin que aprueba.

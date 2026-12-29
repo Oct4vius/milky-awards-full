@@ -127,9 +127,7 @@ export class FakeNominations
   async nominateClip(category: string, clip: string): Promise<void> {
     await this.request(`nominate ${clip}`);
     const found = this.clips.find(({ id }) => id === clip);
-    if (!found || (found.status !== 'approved' && !(found.mine && found.status === 'pending'))) {
-      throw new AppError('clip_not_found');
-    }
+    if (found?.status !== 'approved') throw new AppError('clip_not_found');
     this.choose(category, clip, found.title);
   }
 
@@ -166,15 +164,6 @@ export class FakeNominations
     await this.request(`send ${url}`);
     if (!url.includes('youtu')) throw new AppError('invalid_link');
     this.submit(category, { title });
-  }
-
-  async withdraw({ id }: Clip): Promise<void> {
-    await this.request(`withdraw ${id}`);
-    const clip = this.clips.find((candidate) => candidate.id === id && candidate.mine);
-    if (clip?.status === 'approved') throw new AppError('clip_already_approved');
-    if (clip?.status !== 'pending') throw new AppError('clip_not_found');
-    this.clips.splice(this.clips.indexOf(clip), 1);
-    for (const step of this.steps) this.forget(step, id);
   }
 
   async toReview(): Promise<ClipToReview[]> {

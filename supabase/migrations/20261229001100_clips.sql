@@ -136,23 +136,7 @@ begin
   return v_id;
 end $$;
 
--- Takes back a clip that nobody has reviewed. Others may have chosen an approved one, so it stays.
-create function public.withdraw_clip(p_clip uuid) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_me uuid := private.require_member();
-  v_status public.clip_status;
-begin
-  perform private.require_open_stage('nominations');
-  select status into v_status from public.clips where id = p_clip and author_id = v_me for update;
-  if v_status = 'approved' then
-    raise exception 'clip_already_approved';
-  elsif v_status is distinct from 'pending' then
-    raise exception 'clip_not_found';
-  end if;
-  delete from public.clips where id = p_clip;
-end $$;
-
+-- A clip that waits is not a candidate yet, not even for its author.
 create function public.nominate_clip(p_category uuid, p_clip uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -161,8 +145,7 @@ begin
   perform private.require_nominable(p_category, 'moment');
   if not exists (
     select 1 from public.clips
-     where id = p_clip and category_id = p_category
-       and (status = 'approved' or (status = 'pending' and author_id = v_me))
+     where id = p_clip and category_id = p_category and status = 'approved'
   ) then
     raise exception 'clip_not_found';
   end if;
@@ -238,7 +221,6 @@ grant execute on function
   private.can_delete_clip(text),
   public.prepare_clip_upload(uuid),
   public.submit_clip(uuid, text, text, numeric, text),
-  public.withdraw_clip(uuid),
   public.nominate_clip(uuid, uuid),
   public.list_clips(uuid),
   public.my_unused_uploads(),
