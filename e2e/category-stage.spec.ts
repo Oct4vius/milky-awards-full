@@ -16,6 +16,15 @@ test('the group picks its categories, from the first idea to nominations', async
   );
   const idea = member.getByRole('listitem').filter({ hasText: IDEA });
 
+  await test.step('a member looks at what comes next, and returns', async () => {
+    const title = member.getByRole('heading', { level: 1 });
+    await member.getByRole('button', { name: 'Gala' }).click();
+    await expect(title).toHaveText('Gala');
+    await expect(member.getByText('Todavía no empieza.')).toBeVisible();
+    await member.getByRole('button', { name: 'Categorías' }).click();
+    await expect(title).toHaveText('Categorías');
+  });
+
   await test.step('a member suggests', async () => {
     await member.getByRole('link', { name: 'Escoger categorías' }).click();
     await member.getByLabel('Título').fill(IDEA);

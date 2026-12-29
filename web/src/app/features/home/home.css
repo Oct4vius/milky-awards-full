@@ -21,3 +21,25 @@
       linear-gradient(#000, #000) right / calc(100% - var(--wave) + 1px) 100% no-repeat;
   }
 }
+
+/* A stage next to the glass. The whole row can be touched. */
+.step {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 0.75rem;
+  text-align: left;
+  transform-origin: left;
+  transition: transform 160ms var(--ease-out);
+}
+
+.step:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .step:not([aria-pressed='true'], :active):hover {
+    transform: translateX(0.4rem);
+  }
+}

@@ -109,6 +109,13 @@ Portada, en el móvil:
 └──────────────────────────┘
 ```
 
+**[Tú]** Los nombres de las etapas, junto al vaso, se pueden tocar. La portada enseña esa etapa sin cambiar de página: título, texto, video y altura de la leche. Solo es mirar; la etapa la mueve un admin.
+
+- **Pasada:** "Ya cerró" y el botón para ver cómo quedó.
+- **Actual:** lo que falta y el botón para participar. Aquí empieza siempre la portada.
+- **Futura:** de qué trata y "Todavía no empieza", sin botón. Su video sí se ve.
+- "Vamos por aquí" y el rosa se quedan en la etapa real. La que se está mirando va en letra grande.
+
 Nominar y votar van categoría por categoría. Cada elección se guarda al momento, así que se puede salir y seguir después.
 
 ## Los videos del grupo

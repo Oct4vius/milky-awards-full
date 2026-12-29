@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EditionStore } from '../../core/edition-store';
 import { errorMessage } from '../../core/error-messages';
@@ -7,6 +7,12 @@ import { formatDate, timeLeft } from '../../core/time';
 import { MilkGlass } from '../../shared/milk-glass';
 import { Notice } from '../../shared/notice';
 import { StageVideo } from './stage-video';
+
+/** Where a stage is, compared to the real one. */
+function moment(position: number, current: number): 'past' | 'now' | 'next' {
+  if (position === current) return 'now';
+  return position < current ? 'past' : 'next';
+}
 
 @Component({
   selector: 'app-home',
@@ -23,20 +29,27 @@ export class Home {
     return error ? errorMessage(error) : null;
   });
 
+  /** The stage on show. People can look at any; it goes back to the real one when that changes. */
+  protected readonly shown = linkedSignal(() => this.store.current()?.stage.id);
+
   protected readonly view = computed(() => {
     const current = this.store.current();
     if (!current) return null;
 
-    const { stage, index, closesAt, msLeft, open } = current;
+    const { closesAt, msLeft, open } = current;
+    const index = STAGES.findIndex((stage) => stage.id === this.shown());
     return {
-      ...stage,
+      ...STAGES[index],
+      when: moment(index, current.index),
       open,
       left: timeLeft(msLeft),
       closesOn: closesAt && formatDate(closesAt),
       level: (index + 1) / STAGES.length,
       steps: STAGES.map((step, position) => ({
+        id: step.id,
         title: step.title,
-        state: position < index ? 'done' : position === index ? 'now' : 'next',
+        when: moment(position, current.index),
+        shown: position === index,
       })),
     };
   });
