@@ -22,7 +22,6 @@ async function goTo(page: Page, category: string) {
 }
 
 test('the group nominates, from the first choice to the vote', async ({ browser }) => {
-  test.setTimeout(90_000);
   const open = async (email: string) => {
     const page = await (await browser.newContext()).newPage();
     const heard = listen(page);
@@ -106,11 +105,12 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await admin.goto('/admin/etapa');
     await admin.getByRole('button', { name: 'Cerrar ahora' }).click();
     await admin.getByRole('button', { name: 'Sí, cerrar' }).click();
-    const lacking = admin.getByRole('button', { name: 'Sacar', exact: true });
+    // The rows, not their buttons: the button of the one that is leaving comes back for a moment.
+    const lacking = card(admin, 'Le faltan candidatos');
     for (const left of [5, 4, 3, 2, 1]) {
       await expect(lacking).toHaveCount(left);
-      await lacking.first().click();
-      await admin.getByRole('button', { name: 'Sí, sacar' }).click();
+      await lacking.first().getByRole('button', { name: 'Sacar', exact: true }).click();
+      await lacking.first().getByRole('button', { name: 'Sí, sacar' }).click();
     }
     await expect(card(admin, PERSON)).toContainText('Tiene con qué competir');
     await admin.getByLabel('Cierre de Votación').fill(`${new Date().getFullYear() + 1}-12-31T20:00`);

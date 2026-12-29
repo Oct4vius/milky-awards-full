@@ -120,7 +120,10 @@ export class NominateStore {
     try {
       await saving;
       this.saved.set(category, after);
-      if (isLast()) this._failure.set(null);
+      if (isLast()) {
+        this.put(after); // a list that was on its way may have brought the old one
+        this._failure.set(null);
+      }
     } catch (error) {
       if (isLast()) this.put(this.saved.get(category)!);
       this._failure.set(error);

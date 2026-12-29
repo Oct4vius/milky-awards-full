@@ -1,13 +1,17 @@
 import { vi } from 'vitest';
 
-/** Lets the test browser "open" videos. `seconds` is what they last; null, that they do not open. */
-export function videosLast(seconds: number | null): void {
+/**
+ * Lets the test browser "open" videos. `seconds` is what they last; null, that they do not open;
+ * 'stuck', that the browser never says anything.
+ */
+export function videosLast(seconds: number | null | 'stuck'): void {
   URL.createObjectURL = vi.fn(() => 'blob:video');
   URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLMediaElement.prototype, 'duration', 'get').mockReturnValue(seconds ?? NaN);
+  vi.spyOn(HTMLMediaElement.prototype, 'duration', 'get').mockReturnValue(Number(seconds ?? NaN));
   vi.spyOn(HTMLMediaElement.prototype, 'src', 'set').mockImplementation(function (
     this: HTMLMediaElement,
   ) {
+    if (seconds === 'stuck') return;
     const event = seconds === null ? 'error' : 'loadedmetadata';
     queueMicrotask(() => this.dispatchEvent(new Event(event)));
   });

@@ -117,6 +117,22 @@ describe('Clips of a category', () => {
     expect(nominations.requests).toHaveLength(1);
   });
 
+  it('asks to wait, and finishes even if one goes to another category', async () => {
+    const nominations = oneCategory();
+    nominations.steps.push(aStep({ title: 'Otra' }));
+    let arrive = () => {};
+    nominations.delay = new Promise((resolve) => (arrive = resolve));
+    const { press, fill, pick, has, follow } = await open(nominations);
+    await press('Mandar un clip');
+    await fill('Título', 'El susto');
+    await pick(aFile('susto.mp4', 'video/mp4'));
+    await press('Mandar');
+    expect(has('No te vayas hasta que termine')).toBe(true);
+    await follow('Siguiente');
+    arrive();
+    await vi.waitFor(() => expect(has('El susto')).toBe(true)); // in the list of all of them
+  });
+
   it('keeps what was written and the previous choice when it fails', async () => {
     const nominations = oneCategory([{ id: 'x', title: 'Las tres' }], {
       clip_id: 'x',

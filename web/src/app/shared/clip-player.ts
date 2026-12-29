@@ -86,7 +86,7 @@ export class ClipPlayer {
     loader: ({ params: load }) => load(),
   });
   /** The browser got the video but could not play it. */
-  protected readonly broken = linkedSignal(() => !this.playing());
+  protected readonly broken = linkedSignal({ source: this.playing, computation: () => false });
   protected readonly failed = computed(() => {
     if (!this.playing()) return false;
     return this.broken() || this.file.status() === 'error' || (this.youtubeId() && !this.youtube());

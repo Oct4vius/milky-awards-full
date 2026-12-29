@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  resource,
+  signal,
+} from '@angular/core';
 import { form, FormField, submit } from '@angular/forms/signals';
 import { Action } from '../../core/action';
 import { AppError } from '../../data/app-error';
@@ -68,7 +77,9 @@ import { readVideo } from './read-video';
       }
       @if (uploading()) {
         <div>
-          <p class="mb-1 font-semibold" role="status">Subiendo… {{ percent() }} %</p>
+          <p class="mb-1 font-semibold" role="status">
+            Subiendo… {{ percent() }} %. No te vayas hasta que termine.
+          </p>
           <app-milk-bar [part]="uploaded() ?? 0" />
         </div>
       }
@@ -89,6 +100,7 @@ import { readVideo } from './read-video';
 export class ClipForm {
   private readonly store = inject(NominateStore);
   private readonly reader = inject(NominationReader);
+  private readonly page = inject(DestroyRef);
 
   /** Its category. */
   readonly category = input.required<string>();
@@ -122,7 +134,9 @@ export class ClipForm {
   protected async send(event: Event): Promise<void> {
     event.preventDefault();
     await submit(this.fields, async () => {
-      if (await this.action.run(() => this.deliver())) this.closed.emit();
+      const sent = await this.action.run(() => this.deliver());
+      if (this.page.destroyed) return; // the upload went on in another category
+      if (sent) this.closed.emit();
       this.uploaded.set(null);
     });
   }

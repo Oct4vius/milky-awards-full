@@ -38,6 +38,20 @@ describe('readVideo', () => {
     await expect(readVideo(file, rules)).rejects.toMatchObject({ code: 'clip_too_long' });
   });
 
+  it('gives up on a video that the browser never opens', async () => {
+    vi.useFakeTimers();
+    try {
+      videosLast('stuck');
+      const reading = readVideo(aFile('a.mp4', 'video/mp4'), rules);
+      const refused = expect(reading).rejects.toMatchObject({ code: 'clip_format' });
+      await vi.advanceTimersByTimeAsync(20_000);
+      await refused;
+      expect(URL.revokeObjectURL).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 2000);
+
   it('refuses what the browser cannot open or measure', async () => {
     const file = aFile('a.mp4', 'video/mp4');
     videosLast(null);
