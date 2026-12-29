@@ -38,6 +38,11 @@ const MESSAGES = new Map<string, string>([
   ['invalid_tiebreak', 'Ese desempate no cuadra. Elige solo entre las empatadas.'],
   ['no_categories', 'No hay ni una categoría aprobada. Así no se puede seguir.'],
 
+  // Nominations
+  ['wrong_kind', 'Eso no va en esta categoría. Recarga la página.'],
+  ['self_nomination', '¿Tú mismo? Mentira, ete no va no. Elige a otro.'],
+  ['person_not_found', 'Esa persona ya no se puede elegir. Elige a otra.'],
+
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
