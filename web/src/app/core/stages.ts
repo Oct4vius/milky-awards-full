@@ -9,6 +9,8 @@ export interface Stage {
   summary: string;
   /** Column with its deadline. The gala has none: it ends when it ends. */
   deadline?: 'categories_close_at' | 'nominations_close_at' | 'voting_close_at';
+  /** Whether people go through it category by category, so that there is progress to show. */
+  hasSteps?: true;
   /** Its page, once it exists. */
   action?: { path: string; open: string; closed: string };
 }
@@ -27,6 +29,8 @@ export const STAGES: readonly Stage[] = [
     title: 'Nominados',
     summary: 'Pon a competir a tu gente y a los mejores clips.',
     deadline: 'nominations_close_at',
+    hasSteps: true,
+    action: { path: '/nominar', open: 'Nominar', closed: 'Ver mis nominados' },
   },
   {
     id: 'voting',

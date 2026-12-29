@@ -1,9 +1,11 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EditionStore } from '../../core/edition-store';
 import { errorMessage } from '../../core/error-messages';
 import { STAGES } from '../../core/stages';
 import { formatDate, timeLeft } from '../../core/time';
+import { ProgressReader } from '../../data/nominations';
+import { MilkBar } from '../../shared/milk-bar';
 import { MilkGlass } from '../../shared/milk-glass';
 import { Notice } from '../../shared/notice';
 import { StageVideo } from './stage-video';
@@ -16,13 +18,24 @@ function moment(position: number, current: number): 'past' | 'now' | 'next' {
 
 @Component({
   selector: 'app-home',
-  imports: [MilkGlass, Notice, RouterLink, StageVideo],
+  imports: [MilkBar, MilkGlass, Notice, RouterLink, StageVideo],
   host: { class: 'flex grow flex-col' },
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   protected readonly store = inject(EditionStore);
+
+  private readonly progressReader = inject(ProgressReader);
+
+  /** How much of the real stage is done. If it does not load, the page is fine without it. */
+  protected readonly progress = resource({
+    params: () => {
+      const current = this.store.current();
+      return current?.open && current.stage.hasSteps ? current.stage.id : undefined;
+    },
+    loader: () => this.progressReader.mine(),
+  });
 
   protected readonly error = computed(() => {
     const error = this.store.error();

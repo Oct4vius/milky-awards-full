@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { AppError } from '../../data/app-error';
 import { EditionStore } from '../../core/edition-store';
 import { anEdition, FakeEditions, HOUR } from '../../data/fakes/fake-editions';
+import { aStep, FakeNominations } from '../../data/fakes/fake-nominations';
 import { FakeDataOptions, provideFakeData } from '../../data/fakes/provide-fake-data';
 import { renderScreen } from '../../testing/render-screen';
 import { Home } from './home';
@@ -52,6 +53,42 @@ describe('Home', () => {
     const now = (page: HTMLElement) => page.querySelector('[aria-current="step"]')?.textContent;
     const pressed = (page: HTMLElement) =>
       page.querySelector('[aria-pressed="true"]')?.textContent?.trim();
+
+    it('says how many are left, and where to go on', async () => {
+      const nominations = new FakeNominations([aStep({ person_id: 'x' }), aStep(), aStep()]);
+      const { page, has } = await renderScreen(Home, { ...inNominations, nominations });
+      expect(has('Llevas 1 de 3')).toBe(true);
+      expect(page.querySelector('a[href="/nominar"]')?.textContent).toContain('Nominar');
+    });
+
+    it('says when everything is done', async () => {
+      const nominations = new FakeNominations([aStep({ person_id: 'x' })]);
+      const { has } = await renderScreen(Home, { ...inNominations, nominations });
+      expect(has('Ya terminaste')).toBe(true);
+      expect(has('Llevas')).toBe(false);
+    });
+
+    it('shows the progress only in the real stage', async () => {
+      const nominations = new FakeNominations([aStep()]);
+      const { press, has } = await renderScreen(Home, { ...inNominations, nominations });
+      await press('Categorías');
+      expect(has('Llevas')).toBe(false);
+    });
+
+    it('does not ask for progress in a stage without steps', async () => {
+      const nominations = new FakeNominations([aStep()]);
+      const { has } = await renderScreen(Home, { nominations });
+      expect(has('Llevas')).toBe(false);
+    });
+
+    it('works without the progress if it cannot load', async () => {
+      const nominations = new FakeNominations();
+      nominations.mine = () => Promise.reject(new AppError('network'));
+      const { page, has } = await renderScreen(Home, { ...inNominations, nominations });
+      expect(title(page)).toBe('Nominados');
+      expect(has('Llevas')).toBe(false);
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
 
     it('starts at the current one', async () => {
       const { page } = await renderScreen(Home, inNominations);
