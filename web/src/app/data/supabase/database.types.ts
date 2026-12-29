@@ -132,7 +132,7 @@ export type Database = {
           avatar_url: string | null;
           created_at: string;
           discord_id: string | null;
-          discord_username: string;
+          discord_username: string | null;
           display_name: string;
           id: string;
           is_admin: boolean;
@@ -145,7 +145,7 @@ export type Database = {
           avatar_url?: string | null;
           created_at?: string;
           discord_id?: string | null;
-          discord_username: string;
+          discord_username?: string | null;
           display_name: string;
           id?: string;
           is_admin?: boolean;
@@ -157,7 +157,7 @@ export type Database = {
           avatar_url?: string | null;
           created_at?: string;
           discord_id?: string | null;
-          discord_username?: string;
+          discord_username?: string | null;
           display_name?: string;
           id?: string;
           is_admin?: boolean;
@@ -200,7 +200,7 @@ export type Database = {
           avatar_url: string | null;
           created_at: string;
           discord_id: string | null;
-          discord_username: string;
+          discord_username: string | null;
           display_name: string;
           id: string;
           is_admin: boolean;
@@ -261,7 +261,7 @@ export type Database = {
           avatar_url: string | null;
           created_at: string;
           discord_id: string | null;
-          discord_username: string;
+          discord_username: string | null;
           display_name: string;
           id: string;
           is_admin: boolean;

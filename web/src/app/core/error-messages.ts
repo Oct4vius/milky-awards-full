@@ -41,6 +41,9 @@ const MESSAGES = new Map<string, string>([
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
+  ['username_required', 'Un admin tiene que poder entrar. Ponle su usuario de Discord.'],
+  ['person_exists', 'Ya esa persona está en la lista. Búscala por su nombre.'],
+  ['person_removed', 'A esa persona la sacó un admin. Pregúntale antes de añadirla.'],
   ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
   [
     'owner_protected',

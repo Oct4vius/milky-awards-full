@@ -62,12 +62,14 @@ export class FakeMemberAdmin extends MemberAdmin {
 
   override async save({ id, displayName, discordUsername, isAdmin }: MemberInput): Promise<void> {
     if (!displayName.trim()) throw new AppError('invalid_name');
-    if (this.members.some((m) => m.discord_username === discordUsername && m.id !== id)) {
+    const username = discordUsername.trim() || null;
+    if (isAdmin && !username) throw new AppError('username_required');
+    if (username && this.members.some((m) => m.discord_username === username && m.id !== id)) {
       throw new AppError('username_taken');
     }
     const changes = {
       display_name: displayName,
-      discord_username: discordUsername,
+      discord_username: username,
       is_admin: isAdmin,
     };
     if (id === null) {
@@ -76,7 +78,7 @@ export class FakeMemberAdmin extends MemberAdmin {
       return;
     }
     const member = this.find(id);
-    if (member.is_owner && (!isAdmin || member.discord_username !== discordUsername)) {
+    if (member.is_owner && (!isAdmin || member.discord_username !== username)) {
       throw new AppError('owner_protected');
     }
     if (!isAdmin) this.assertAdminRemains(id);

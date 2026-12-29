@@ -25,6 +25,26 @@ describe('Members', () => {
     expect(has('@mengana', row('Mengana'))).toBe(true);
   });
 
+  it('invites someone who can only be nominated', async () => {
+    const members = new FakeMemberAdmin([boss()]);
+    const { fill, press, row, has } = await renderScreen(Members, { members });
+    await fill('Nombre', 'Primo Juan');
+    await press('Invitar');
+    expect(members.members[1].discord_username).toBeNull();
+    expect(has('Solo se puede nominar', row('Primo Juan'))).toBe(true);
+    expect(has('No ha entrado nunca', row('Primo Juan'))).toBe(false);
+    expect(has('@', row('Primo Juan'))).toBe(false);
+  });
+
+  it('needs a username for an admin', async () => {
+    const members = new FakeMemberAdmin([boss()]);
+    const { fill, press, has } = await renderScreen(Members, { members });
+    await fill('Nombre', 'Primo Juan');
+    await fill('Es admin', true);
+    await press('Invitar');
+    expect(has('Un admin tiene que poder entrar')).toBe(true);
+  });
+
   it('explains a repeated username and keeps what was written', async () => {
     const members = new FakeMemberAdmin([boss()]);
     const { page, fill, press, has } = await renderScreen(Members, { members });

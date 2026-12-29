@@ -33,11 +33,15 @@ let count = 0;
             autocapitalize="none"
             spellcheck="false"
             [id]="id + '-username'"
+            [attr.aria-describedby]="id + '-username-hint'"
             [formField]="fields.discordUsername"
           />
+          <p class="mt-1" [id]="id + '-username-hint'">
+            Déjalo vacío si solo se va a nominar: no podrá entrar en la web.
+          </p>
         </div>
         @if (locksOut()) {
-          <p class="font-semibold">Con otro usuario, la cuenta anterior ya no podrá entrar.</p>
+          <p class="font-semibold">Si lo cambias, la cuenta anterior ya no podrá entrar.</p>
         }
         <label class="flex min-h-11 items-center gap-2">
           <input class="size-5" type="checkbox" [formField]="fields.isAdmin" />

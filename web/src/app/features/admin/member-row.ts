@@ -18,7 +18,9 @@ import { MemberForm } from './member-form';
         <app-avatar [name]="member().display_name" [url]="member().avatar_url" />
         <div class="min-w-0">
           <h3 class="text-xl leading-tight font-bold wrap-anywhere">{{ member().display_name }}</h3>
-          <p class="wrap-anywhere text-faint">&#64;{{ member().discord_username }}</p>
+          @if (member().discord_username; as username) {
+            <p class="wrap-anywhere text-faint">&#64;{{ username }}</p>
+          }
           <p class="font-semibold">{{ notes() }}</p>
         </div>
       </div>
@@ -81,9 +83,10 @@ export class MemberRow {
   );
 
   protected notes(): string {
-    const { active, is_admin, is_owner, user_id } = this.member();
+    const { active, discord_username, is_admin, is_owner, user_id } = this.member();
     const role = is_owner ? 'Manda en los premios' : is_admin && 'Admin';
     if (!active) return 'Fuera de la lista';
+    if (!discord_username) return 'Solo se puede nominar';
     return [role, !user_id && 'No ha entrado nunca'].filter(Boolean).join(', ');
   }
 
