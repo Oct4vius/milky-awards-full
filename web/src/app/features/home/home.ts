@@ -4,10 +4,12 @@ import { EditionStore } from '../../core/edition-store';
 import { errorMessage } from '../../core/error-messages';
 import { STAGES } from '../../core/stages';
 import { formatDate, timeLeft } from '../../core/time';
+import { WinnersReader } from '../../data/gala';
 import { ProgressReader } from '../../data/nominations';
 import { MilkBar } from '../../shared/milk-bar';
 import { MilkGlass } from '../../shared/milk-glass';
 import { Notice } from '../../shared/notice';
+import { AwardList } from '../winners/award-list';
 import { StageVideo } from './stage-video';
 
 /** Where a stage is, compared to the real one. */
@@ -18,7 +20,7 @@ function moment(position: number, current: number): 'past' | 'now' | 'next' {
 
 @Component({
   selector: 'app-home',
-  imports: [MilkBar, MilkGlass, Notice, RouterLink, StageVideo],
+  imports: [AwardList, MilkBar, MilkGlass, Notice, RouterLink, StageVideo],
   host: { class: 'flex grow flex-col' },
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -36,6 +38,15 @@ export class Home {
     },
     loader: () => this.progressReader.mine(),
   });
+
+  private readonly winnersReader = inject(WinnersReader);
+
+  /** The last gala. If it does not load, the page is fine without it. */
+  private readonly winners = resource({ loader: () => this.winnersReader.list() });
+  protected readonly lastGala = computed(() =>
+    this.winners.hasValue() ? this.winners.value()[0] : undefined,
+  );
+  protected readonly loadingWinners = computed(() => this.winners.isLoading());
 
   protected readonly error = computed(() => {
     const error = this.store.error();

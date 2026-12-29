@@ -40,6 +40,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/vote/vote').then((m) => m.Vote),
       },
       {
+        path: 'palmares',
+        loadComponent: () => import('./features/winners/winners').then((m) => m.Winners),
+      },
+      {
         path: 'admin',
         canActivate: [adminGuard],
         loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),

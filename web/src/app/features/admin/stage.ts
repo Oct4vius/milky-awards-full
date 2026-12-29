@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { EditionStore } from '../../core/edition-store';
 import { Session } from '../../core/session';
 import { formatDate, timeLeft } from '../../core/time';
@@ -7,12 +8,23 @@ import { CloseVoting } from './close-voting';
 import { Cut } from './cut';
 import { DeadlineForm } from './deadline-form';
 import { DeleteEdition } from './delete-edition';
+import { GalaDesk } from './gala-desk';
 import { LoadState } from './load-state';
 import { NewEdition } from './new-edition';
 
 @Component({
   selector: 'app-stage',
-  imports: [CloseNominations, CloseVoting, Cut, DeadlineForm, DeleteEdition, LoadState, NewEdition],
+  imports: [
+    CloseNominations,
+    CloseVoting,
+    Cut,
+    DeadlineForm,
+    DeleteEdition,
+    GalaDesk,
+    LoadState,
+    NewEdition,
+    RouterLink,
+  ],
   template: `
     <h1 class="mb-6 text-5xl md:text-6xl">Etapa</h1>
     @if (editions.error() || !editions.loaded()) {
@@ -43,6 +55,8 @@ import { NewEdition } from './new-edition';
           <app-close-nominations [open]="current.open" (closed)="editions.reload()" />
         } @else if (current.stage.id === 'voting') {
           <app-close-voting [open]="current.open" (closed)="editions.reload()" />
+        } @else if (current.stage.id === 'gala') {
+          <app-gala-desk (closed)="editions.reload()" />
         }
       </div>
     } @else {
@@ -51,6 +65,14 @@ import { NewEdition } from './new-edition';
       </p>
       <app-new-edition (opened)="editions.reload()" />
     }
+    <section class="mt-14 max-w-[46ch]">
+      <h2 class="text-3xl">Ensayar la gala</h2>
+      <p class="mt-2">
+        Con premios inventados. Sirve para practicar y para probar el sonido por Discord cuando
+        quieras.
+      </p>
+      <a class="btn btn-outline mt-4" routerLink="/gala/ensayo">Ensayar</a>
+    </section>
   `,
 })
 export class Stage {

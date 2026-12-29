@@ -28,11 +28,6 @@ describe('CloseVoting', () => {
     expect(has('Vamos por Gala')).toBe(true);
   });
 
-  it('warns that the gala has no page yet', async () => {
-    const { has } = await open(true);
-    expect(has('la gala todavía no está hecha en la web')).toBe(true);
-  });
-
   it('says why it could not move on', async () => {
     const { votingCloser, press, has } = await open(true);
     votingCloser.failure = new AppError('stage_still_open');

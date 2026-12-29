@@ -26,12 +26,6 @@ import { LoadState } from './load-state';
       @if (!open()) {
         <section class="flex max-w-md flex-col gap-4">
           <h2 class="text-3xl">Siguiente etapa</h2>
-          @if (!next.action) {
-            <p class="font-semibold">
-              Ojo: la gala todavía no está hecha en la web. Si pasas ahora, el grupo se queda
-              esperando.
-            </p>
-          }
           @if (action.error(); as message) {
             <app-notice>{{ message }}</app-notice>
           }

@@ -52,6 +52,9 @@
           {{ stage.when === 'now' && stage.open ? action.open : action.closed }}
         </a>
       }
+      @if (lastGala()) {
+        <a class="link" routerLink="/palmares">Ver el palmarés</a>
+      }
     </section>
 
     <!-- One huge spot of the cow, with the glass on it. -->
@@ -91,7 +94,13 @@
       </div>
     </section>
   </div>
-} @else if (store.loaded()) {
+} @else if (store.loaded() && lastGala(); as gala) {
+  <section class="flex flex-col items-start gap-10 px-5 pt-4 pb-20 sm:px-10 lg:px-20">
+    <h1 class="text-[clamp(3rem,13vw,4.5rem)] md:text-7xl">Milky Awards {{ gala.year }}</h1>
+    <app-award-list class="w-full" [awards]="gala.awards" />
+    <a class="link text-lg" routerLink="/palmares">Ver el palmarés de todos los años</a>
+  </section>
+} @else if (store.loaded() && !loadingWinners()) {
   <section class="flex grow flex-col items-start justify-center gap-4 px-5 py-16 sm:px-10 lg:pl-20">
     <h1 class="max-w-[14ch] text-5xl md:text-7xl">Todavía no hay premios en marcha.</h1>
     <p class="text-xl">Cuando un admin los abra, aquí sale qué toca hacer.</p>

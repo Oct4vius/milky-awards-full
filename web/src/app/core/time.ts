@@ -26,3 +26,10 @@ const DATE = new Intl.DateTimeFormat('es-DO', {
 export function formatDate(iso: string): string {
   return DATE.format(new Date(iso));
 }
+
+const TIME = new Intl.DateTimeFormat('es-DO', { hour: 'numeric', minute: '2-digit' });
+
+/** For example, "8:05 p. m.". */
+export function formatTime(iso: string): string {
+  return TIME.format(new Date(iso));
+}
