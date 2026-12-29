@@ -212,6 +212,50 @@ export type Database = {
         };
         Relationships: [];
       };
+      finalists: {
+        Row: {
+          category_id: string;
+          clip_id: string | null;
+          id: string;
+          person_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          clip_id?: string | null;
+          id?: string;
+          person_id?: string | null;
+        };
+        Update: {
+          category_id?: string;
+          clip_id?: string | null;
+          id?: string;
+          person_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'finalists_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'finalists_clip_id_category_id_fkey';
+            columns: ['clip_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'clips';
+            referencedColumns: ['id', 'category_id'];
+          },
+          {
+            foreignKeyName: 'finalists_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       members: {
         Row: {
           active: boolean;
@@ -315,6 +359,7 @@ export type Database = {
         Args: { p_nominations_close_at: string; p_tiebreak: string[] };
         Returns: undefined;
       };
+      admin_close_nominations: { Args: { p_voting_close_at: string }; Returns: undefined };
       admin_count_edition: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -333,6 +378,7 @@ export type Database = {
       };
       admin_delete_category: { Args: { p_category: string }; Returns: undefined };
       admin_delete_edition: { Args: { p_edition: string }; Returns: undefined };
+      admin_drop_category: { Args: { p_category: string }; Returns: undefined };
       admin_list_clips: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -365,6 +411,15 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      admin_nomination_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category_id: string;
+          enough: boolean;
+          pending_clips: number;
+          title: string;
+        }[];
       };
       admin_preview_cut: {
         Args: Record<PropertyKey, never>;

@@ -51,6 +51,12 @@ const MESSAGES = new Map<string, string>([
     'clip_already_approved',
     'Tu clip ya está aprobado y otros lo pueden haber elegido. Ese se queda.',
   ],
+  ['pending_clips', 'Quedan clips sin revisar. Apruébalos o recházalos primero.'],
+  [
+    'not_enough_candidates',
+    'Hay categorías sin candidatos suficientes. Sácalas o alarga la etapa.',
+  ],
+  ['category_has_enough', 'Esa categoría ya tiene con qué competir. No hace falta sacarla.'],
 
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
