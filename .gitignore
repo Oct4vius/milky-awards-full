@@ -1,0 +1,14 @@
+# Versión anterior: cada carpeta tiene su propio repositorio
+/Back-end/
+/Front-end/
+
+node_modules/
+.env
+.env.*
+!.env.example
+.superpowers/
+
+supabase/.temp/
+supabase/.branches/
+test-results/
+playwright-report/

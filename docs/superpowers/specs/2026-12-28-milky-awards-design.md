@@ -1,0 +1,243 @@
+# Milky Awards: diseño
+
+Fecha: 2026-12-28. Estado: **aprobado por el usuario el 2026-12-28**.
+
+Lo marcado con **[Tú]** lo decidió el usuario. Todo lo demás es propuesta de Claude y se puede cambiar.
+
+## Qué es y para qué
+
+Web privada de premios para un grupo de amigos. El grupo elige las categorías, nomina y vota, y todo termina en una gala en vivo por Discord. **[Tú]** La web es el escenario de esa gala.
+
+Sale bien si:
+
+- participar en cada etapa lleva pocos minutos, también desde el móvil;
+- nadie sabe quién ganó hasta que se revela;
+- la gala funciona de principio a fin sin tocar código ni la base de datos.
+
+Sería un fracaso, aunque funcionara, si alguien puede ver los resultados antes, si la gala se traba en directo o si parece un formulario genérico sin el humor del grupo.
+
+**Fuera de esta versión:** varios grupos, registro abierto, bot de Discord, votación en vivo durante la gala, chat o comentarios, app móvil y edición de video.
+
+## Enfoque elegido
+
+| Enfoque | Resultado |
+|---|---|
+| **Angular + Supabase** **[Tú]** | Elegido. Menos backend que escribir. A cambio, los permisos y el secreto viven en Postgres y necesitan pruebas |
+| Angular + NestJS | Descartado. Más código, y habría que montar aparte el login y los clips |
+| Next.js + Supabase | Descartado. Cambia de framework sin mejorar la gala |
+
+## Etapas
+
+Una edición por año. Siempre está en una de estas etapas:
+
+`categorías → nominados → votación → gala → terminada`
+
+- Las tres primeras tienen fecha de cierre. Pasada la fecha, la base de datos rechaza cambios y la portada dice que se está contando.
+- **Un admin pulsa para pasar a la siguiente etapa.** No ocurre sola, porque puede haber empates que resolver. También puede adelantar o alargar el cierre.
+- No se vuelve a una etapa anterior.
+
+### 1. Categorías
+
+- Cualquiera sugiere una categoría, con título y descripción opcional. Un admin la aprueba (puede corregir el título), la rechaza y marca si es **de persona** o **de momento**.
+- Los admins crean las obligatorias, que entran siempre.
+- Cada persona apoya todas las opcionales que quiera y puede quitar su apoyo. El número de apoyos es visible, como hasta ahora.
+- **[Tú]** Quedan **15**: las obligatorias y las opcionales con más apoyos hasta completar.
+- Si hay empate en el último puesto, el admin elige entre las empatadas. Si no se llega a 15, el admin puede alargar la etapa o seguir con las que haya.
+
+### 2. Nominados
+
+- **[Tú]** Los propone el grupo.
+- Cada persona hace una nominación por categoría y puede cambiarla hasta el cierre.
+- **De persona:** elige a alguien de la lista de invitados, nunca a sí misma.
+- **De momento:** añade un clip o apoya uno ya aprobado. Añadir un clip cuenta como su nominación.
+- Un admin aprueba los clips. Si rechaza uno, esa nominación se borra y su autor ve que debe elegir otro.
+- No se muestran recuentos ni quién nominó a quién, tampoco a los admins.
+- Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
+- Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla.
+
+### 3. Votación
+
+- Un voto por persona y categoría, modificable hasta el cierre. Nadie se vota a sí mismo; votar por un clip propio sí se puede.
+- Cada uno ve solo sus votos y cuántas categorías le faltan. Los admins ven cuánta gente ha terminado, no qué ha votado.
+
+### 4. Gala
+
+Ver [La gala](#la-gala). Al terminar, los ganadores se publican para todos en el palmarés.
+
+## Entrar
+
+- **[Tú]** Con Discord. Pide usuario, foto y email, que son los permisos que Supabase solicita siempre. Discord no exige revisar la aplicación para esto.
+- Los admins llevan la **lista de invitados**: nombre visible y usuario de Discord. Esa lista es también la de personas nominables, así que se puede nominar a quien nunca haya entrado.
+- En la primera entrada, la cuenta queda unida al invitado por el **identificador** de Discord. Si luego cambia de usuario, sigue funcionando.
+- Quien no esté en la lista puede identificarse, pero solo ve un mensaje de que pida acceso.
+- La foto se actualiza cada vez que la persona entra. El nombre visible lo ponen los admins. Sin foto, se usa una mancha de vaca con sus iniciales.
+- Un invitado se desactiva, no se borra, para conservar ediciones pasadas.
+- El primer admin se crea a mano al instalar el proyecto.
+
+## Pantallas
+
+| Pantalla | Quién | Para qué |
+|---|---|---|
+| Entrar / Sin invitación | Todos | Botón de Discord o aviso |
+| Portada | Miembros | Etapa actual, tiempo restante y lo que te falta |
+| Categorías | Miembros | Apoyar y sugerir |
+| Nominar | Miembros | Recorrer las 15 y elegir persona o clip |
+| Votar | Miembros | Recorrer las 15 y elegir ganador |
+| Palmarés | Miembros | Ganadores de cada edición terminada |
+| Admin | Admins | Etapas, categorías, clips e invitados |
+| Gala | Admins | Presentar o ensayar |
+
+Portada, en el móvil:
+
+```
+┌──────────────────────────┐
+│ MILKY AWARDS 2026     (o)│
+│                          │
+│  ETAPA 2 DE 4            │
+│  Nominados               │
+│  Cierra en 2 días        │
+│                          │
+│  Llevas 9 de 15          │
+│  ███████████░░░░░░       │
+│                          │
+│  [ Seguir nominando ]    │
+│                          │
+│  ✓ Categorías            │
+│  ● Nominados             │
+│  ○ Votación              │
+│  ○ Gala                  │
+└──────────────────────────┘
+```
+
+Nominar y votar van categoría por categoría. Cada elección se guarda al momento, así que se puede salir y seguir después.
+
+## La gala
+
+La presenta un admin compartiendo pantalla. Secuencia:
+
+```
+apertura
+  └─ por cada categoría:
+       título → nominados, uno a uno → redoble → GANADOR
+cierre: todos los ganadores
+```
+
+```
+┌────────────────────────────────────────────┐
+│  MEJOR MOMENTO DEL AÑO             7 / 15  │
+│                                            │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌──────┐ │
+│  │ clip 1 │ │ clip 2 │ │ clip 3 │ │clip 4│ │
+│  └────────┘ └────────┘ └────────┘ └──────┘ │
+│                                            │
+│              y el premio va para...        │
+└────────────────────────────────────────────┘
+```
+
+- **Control:** flecha derecha o espacio avanza, flecha izquierda vuelve atrás, `M` silencia y `F` pone pantalla completa. Una pulsación durante una animación la completa; no salta al paso siguiente.
+- **Orden:** el admin ordena las categorías antes de empezar.
+- **Empate final:** ganan los dos y se muestran juntos.
+- **Categoría sin votos:** se anuncia como desierta.
+- **Recarga:** se guarda la posición. Al volver, sigue en el mismo paso, y un ganador ya revelado sale igual.
+- **Antes de empezar:** la pantalla comprueba sonido, conexión y clips. Los de la siguiente categoría se cargan por adelantado.
+- **Si falla un clip:** se ve su título y se puede seguir.
+- **Si falla la conexión al revelar:** se queda en el redoble y permite reintentar. Nunca enseña un ganador dudoso.
+- **Ensayo:** misma pantalla con datos inventados que vienen en la web, sin consultar la base de datos.
+- **Imagen:** letras grandes, contraste alto y sin detalles finos, porque Discord comprime.
+- **Spoilers:** los demás no ven los ganadores en su web hasta que la gala termina, porque la transmisión va con retraso.
+
+La apariencia se decide con bocetos antes de programar la gala. Punto de partida: manchas de vaca que se transforman entre escenas y un vaso de leche que se llena durante el redoble.
+
+## Clips
+
+El plan gratis de Supabase da 1 GB de almacenamiento, 50 MB por archivo y unos 5 GB de descarga al mes, más otros 5 GB si salen de la caché.
+
+- Archivos MP4 o WebM de hasta **20 MB y 45 segundos**, o un enlace de YouTube. Otros enlaces no se aceptan en esta versión, porque no podemos asegurar que se reproduzcan en la gala.
+- Una persona, un clip por categoría. Si añade otro, reemplaza al anterior.
+- Solo se descarga el video al darle a reproducir.
+- El espacio es privado y se accede con enlaces temporales.
+
+Cálculo: 40 clips de 10 MB son 400 MB. Si 12 personas los ven todos una vez, son 4,8 GB. Cabe, pero sin mucho margen; con más gente conviene usar YouTube.
+
+## Arquitectura
+
+```
+Navegador (Angular) ── lecturas, filtradas por RLS ──► Supabase
+        │                                              ├─ Auth (Discord)
+        ├────── escrituras, solo por funciones ──────► ├─ Postgres
+        └────── clips ───────────────────────────────► └─ Storage privado
+```
+
+- **Web:** Angular en su última versión estable, sin renderizado en servidor, Tailwind y GSAP. Archivos estáticos en Vercel.
+- **Escrituras:** solo mediante funciones SQL (`nominate`, `cast_vote`, `advance_stage`...). Las tablas no admiten escritura directa. Cada función comprueba quién llama, la etapa y la fecha.
+- **Lecturas:** con RLS en todas las tablas.
+- **Tipos:** se generan desde la base de datos.
+
+### Datos
+
+| Tabla | Contenido | Regla principal |
+|---|---|---|
+| `editions` | Año, etapa, fechas de cierre | Una sola activa |
+| `members` | Nombre, foto, Discord, admin, activo | Identificador de Discord único |
+| `categories` | Título, tipo, obligatoria u opcional, estado, orden | Título único por edición |
+| `category_supports` | Apoyos | Única por categoría y persona |
+| `clips` | Archivo o enlace, autor, estado | Un clip por categoría y autor |
+| `nominations` | Quién nomina a qué persona o clip | Única por categoría y persona |
+| `finalists` | Persona o clip que pasa | Única por categoría |
+| `votes` | Voto final | Única por categoría y persona; el finalista debe ser de esa categoría |
+| `gala_state` | Categoría y paso actuales | Una por edición |
+| `winners` | Ganadores revelados | Se escribe solo al revelar |
+
+### Secreto y permisos
+
+- En `nominations` y `votes`, cada persona lee solo lo suyo. **No hay excepción para admins.**
+- `reveal_winner` funciona solo para un admin, en la etapa de gala y en la categoría que toca. Calcula el ganador, lo guarda y lo devuelve. Si se repite, devuelve lo mismo.
+- `winners` lo leen los admins desde que se revela y el resto cuando la gala termina.
+- La pertenencia se comprueba con la identidad que guarda Supabase, no con los metadatos del perfil, que el usuario puede modificar.
+- **Límite conocido:** quien administre el proyecto de Supabase puede abrir la base de datos y mirar los votos. La web no lo permite, pero contra eso solo vale la confianza.
+
+## Errores
+
+- Los mensajes llevan el tono del grupo y dicen qué pasó y qué hacer.
+- Las funciones devuelven códigos (`stage_closed`, `self_nomination`...) y la web los traduce a texto.
+- Si falla un guardado, se recupera la elección anterior y se avisa.
+
+## Pruebas
+
+- **Base de datos (pgTAP):** todas las reglas de permisos, secreto, unicidad, cierres, empates y cortes de 15 y 4. Es lo más importante.
+- **Web (Vitest):** la secuencia de la gala y la lógica propia de las pantallas.
+- **De extremo a extremo (Playwright):** una edición completa, recargar en mitad de la gala y el ensayo.
+- **A mano:** un ensayo real por Discord, con sonido, antes de la gala.
+
+## Estructura y orden de trabajo
+
+```
+milky-awards/
+  web/        Angular
+  supabase/   migraciones, funciones y pruebas
+  docs/
+  Back-end/   versión anterior, fuera del repo nuevo
+  Front-end/  versión anterior, fuera del repo nuevo
+```
+
+La raíz pasa a ser un repositorio nuevo. Las carpetas antiguas no se borran sin preguntar.
+
+1. Base: proyecto, entrada con Discord, invitados y etapas.
+2. Categorías.
+3. Nominados y clips.
+4. Votación.
+5. Gala, empezando por los bocetos.
+6. Palmarés.
+
+No hay fecha de gala fijada. Cada paso deja algo usable, así que el grupo puede empezar la etapa 1 mientras se construye el resto.
+
+## Lo que tendrá que hacer el usuario
+
+- Crear la aplicación en el portal de Discord y copiar sus claves en Supabase.
+- Crear o elegir el proyecto de Supabase y el de Vercel.
+- Dar la lista de invitados y las categorías obligatorias.
+- Tras cada gala, guardar una copia de los datos: el plan gratis pausa los proyectos tras una semana sin actividad.
+
+## Lo que queda a criterio de quien lo construya
+
+Nombres internos, organización de componentes, textos concretos dentro del tono, duración de las animaciones y elección de sonidos con licencia libre.
