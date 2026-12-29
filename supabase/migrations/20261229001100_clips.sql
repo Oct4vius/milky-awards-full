@@ -3,7 +3,7 @@
 -- storage tells whoever deletes a file who uploaded it.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-select 'clips', 'clips', false, r.clip_max_bytes, '{video/mp4,video/webm}' from public.nomination_rules() r;
+select 'clips', 'clips', false, r.clip_max_bytes, r.clip_types from public.nomination_rules() r;
 
 -- Paths that members may upload to. Random, so that a path says nothing about its author.
 create table public.clip_uploads (

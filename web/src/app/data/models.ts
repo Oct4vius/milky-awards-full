@@ -2,6 +2,11 @@ import { Database, Enums, Tables } from './supabase/database.types';
 
 type Functions = Database['public']['Functions'];
 
+/** The generated types do not know which columns of a function can be null. */
+type Nullable<Row, Columns extends keyof Row> = Omit<Row, Columns> & {
+  [Column in Columns]: Row[Column] | null;
+};
+
 export type EditionStage = Enums<'edition_stage'>;
 export type Edition = Tables<'editions'>;
 
@@ -14,11 +19,7 @@ export type Member = Pick<
 export type CategoryRules = Functions['category_rules']['Returns'][number];
 
 type CategoryRow = Functions['list_categories']['Returns'][number];
-type NullableInCategory = 'description' | 'kind' | 'suggested_by_name';
-/** The generated types do not know which columns of a function can be null. */
-export type Category = Omit<CategoryRow, NullableInCategory> & {
-  [Column in NullableInCategory]: CategoryRow[Column] | null;
-};
+export type Category = Nullable<CategoryRow, 'description' | 'kind' | 'suggested_by_name'>;
 export type CategoryKind = Enums<'category_kind'>;
 
 /** Decision of an admin about a suggestion. Approving can correct its title. */
@@ -43,3 +44,36 @@ export type EditionContents = Functions['admin_count_edition']['Returns'][number
 export type CutLine = Omit<Functions['admin_preview_cut']['Returns'][number], 'outcome'> & {
   outcome: 'in' | 'tied' | 'out';
 };
+
+export type NominationRules = Functions['nomination_rules']['Returns'][number];
+
+type NominationRow = Functions['list_nominations']['Returns'][number];
+/** A category of the second stage with what this member chose, if anything. */
+export type NominationStep = Nullable<
+  Omit<NominationRow, 'notice'>,
+  'description' | 'person_id' | 'clip_id'
+> & {
+  /** Why the previous choice no longer stands. */
+  notice: 'person_gone' | 'clip_rejected' | null;
+};
+
+/** How much of the current stage this member has done. */
+export type Progress = Functions['my_progress']['Returns'][number];
+
+/** Someone who can be nominated. */
+export type Person = Pick<Member, 'id' | 'display_name' | 'avatar_url'>;
+
+/** Has either a file (`path`) or a YouTube video. */
+export type Clip = Nullable<Functions['list_clips']['Returns'][number], 'path' | 'youtube_id'>;
+export type ClipToReview = Nullable<
+  Functions['admin_list_clips']['Returns'][number],
+  'path' | 'youtube_id'
+>;
+
+export interface VideoFile {
+  file: File;
+  seconds: number;
+}
+
+/** What a category lacks to go on to the vote. */
+export type NominationStatus = Functions['admin_nomination_status']['Returns'][number];

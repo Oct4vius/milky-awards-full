@@ -1,6 +1,6 @@
 import { AppError } from '../app-error';
-import { EditionReader, StageAdmin } from '../editions';
-import { CutLine, Edition, EditionContents } from '../models';
+import { EditionReader, NominationCloser, StageAdmin } from '../editions';
+import { CutLine, Edition, EditionContents, NominationStatus } from '../models';
 
 export const HOUR = 3_600_000;
 
@@ -54,7 +54,9 @@ export class FakeEditions implements EditionReader, StageAdmin {
   async setDeadline(closesAt: Date | null): Promise<void> {
     const edition = this.edition();
     if (closesAt) this.requireFuture(closesAt);
-    edition.categories_close_at = (closesAt ?? new Date(Date.now() - 1)).toISOString();
+    const deadline = (closesAt ?? new Date(Date.now() - 1)).toISOString();
+    if (edition.stage === 'categories') edition.categories_close_at = deadline;
+    else edition.nominations_close_at = deadline;
   }
 
   async countContents(): Promise<EditionContents> {
@@ -83,13 +85,55 @@ export class FakeEditions implements EditionReader, StageAdmin {
     edition.nominations_close_at = nominationsCloseAt.toISOString();
   }
 
-  private edition(): Edition {
+  /** The edition, or the error that the database would raise. */
+  edition(): Edition {
     if (!this.result) throw new AppError('no_edition');
     if (this.result instanceof AppError) throw this.result;
     return this.result;
   }
 
-  private requireFuture(date: Date): void {
+  requireFuture(date: Date): void {
     if (date.getTime() <= Date.now()) throw new AppError('deadline_in_past');
+  }
+}
+
+export class FakeNominationCloser implements NominationCloser {
+  constructor(
+    private readonly editions: FakeEditions,
+    public categories: NominationStatus[] = [],
+  ) {}
+
+  async status(): Promise<NominationStatus[]> {
+    return structuredClone(this.categories);
+  }
+
+  async dropCategory(id: string): Promise<void> {
+    this.requireClosed();
+    const category = this.categories.find(({ category_id }) => category_id === id);
+    if (!category) throw new AppError('category_not_found');
+    if (category.enough) throw new AppError('category_has_enough');
+    this.categories.splice(this.categories.indexOf(category), 1);
+  }
+
+  async close(votingClosesAt: Date): Promise<void> {
+    const edition = this.requireClosed();
+    this.editions.requireFuture(votingClosesAt);
+    if (this.categories.length === 0) throw new AppError('no_categories');
+    if (this.categories.some((category) => category.pending_clips)) {
+      throw new AppError('pending_clips');
+    }
+    if (this.categories.some((category) => !category.enough)) {
+      throw new AppError('not_enough_candidates');
+    }
+    edition.stage = 'voting';
+    edition.voting_close_at = votingClosesAt.toISOString();
+  }
+
+  private requireClosed(): Edition {
+    const edition = this.editions.edition();
+    if (Date.parse(edition.nominations_close_at!) > Date.now()) {
+      throw new AppError('stage_still_open');
+    }
+    return edition;
   }
 }

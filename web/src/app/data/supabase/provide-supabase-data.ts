@@ -1,13 +1,22 @@
 import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { AuthGateway } from '../auth-gateway';
 import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
-import { EditionReader, StageAdmin } from '../editions';
+import { ClipAdmin, ClipReader, ClipSubmitter } from '../clips';
+import { EditionReader, NominationCloser, StageAdmin } from '../editions';
 import { MemberAdmin, MembershipClaimer } from '../members';
+import { NominationReader, Nominator, ProgressReader } from '../nominations';
+import { PersonReader } from '../people';
 import { StageVideoReader } from '../stage-videos';
 import { SupabaseAuthGateway } from './supabase-auth';
 import { SupabaseCategories } from './supabase-categories';
+import { SupabaseClips } from './supabase-clips';
 import { SupabaseEditions } from './supabase-editions';
 import { SupabaseMemberAdmin, SupabaseMembershipClaimer } from './supabase-members';
+import {
+  SupabaseNominationCloser,
+  SupabaseNominations,
+  SupabasePeople,
+} from './supabase-nominations';
 import { SupabaseStageVideos } from './supabase-stage-videos';
 
 /** Connects every contract in `data/` to Supabase. */
@@ -23,6 +32,16 @@ export function provideSupabaseData(): EnvironmentProviders {
     { provide: CategoryReader, useExisting: SupabaseCategories },
     { provide: CategorySupporter, useExisting: SupabaseCategories },
     { provide: CategoryAdmin, useExisting: SupabaseCategories },
+    SupabaseNominations,
+    { provide: NominationReader, useExisting: SupabaseNominations },
+    { provide: Nominator, useExisting: SupabaseNominations },
+    { provide: ProgressReader, useExisting: SupabaseNominations },
+    { provide: PersonReader, useClass: SupabasePeople },
+    SupabaseClips,
+    { provide: ClipReader, useExisting: SupabaseClips },
+    { provide: ClipSubmitter, useExisting: SupabaseClips },
+    { provide: ClipAdmin, useExisting: SupabaseClips },
+    { provide: NominationCloser, useClass: SupabaseNominationCloser },
     { provide: StageVideoReader, useClass: SupabaseStageVideos },
   ]);
 }

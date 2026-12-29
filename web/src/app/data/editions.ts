@@ -1,4 +1,4 @@
-import { CutLine, Edition, EditionContents } from './models';
+import { CutLine, Edition, EditionContents, NominationStatus } from './models';
 
 export abstract class EditionReader {
   /** The edition in progress, or null if there is none. */
@@ -16,4 +16,12 @@ export abstract class StageAdmin {
   abstract previewCut(): Promise<CutLine[]>;
   /** Ends the first stage. `tiebreak` has the tied categories that make it. */
   abstract closeCategories(tiebreak: string[], nominationsCloseAt: Date): Promise<void>;
+}
+
+/** Ends the second stage. */
+export abstract class NominationCloser {
+  abstract status(): Promise<NominationStatus[]>;
+  /** Only for categories without enough candidates. */
+  abstract dropCategory(id: string): Promise<void>;
+  abstract close(votingClosesAt: Date): Promise<void>;
 }

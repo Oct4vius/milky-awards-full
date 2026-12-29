@@ -5,9 +5,12 @@
 --   finalists: how many go on to the vote, plus whoever ties for the last place.
 create function public.nomination_rules() returns table (
   finalists integer, min_candidates integer,
-  clip_max_bytes integer, clip_max_seconds integer, clip_title_min integer, clip_title_max integer
+  clip_types text[], clip_max_bytes integer, clip_max_seconds integer,
+  clip_title_min integer, clip_title_max integer
 )
-language sql immutable set search_path = '' as $$ select 4, 2, 20 * 1024 * 1024, 45, 3, 80 $$;
+language sql immutable set search_path = '' as $$
+  select 4, 2, '{video/mp4,video/webm}'::text[], 20 * 1024 * 1024, 45, 3, 80
+$$;
 
 create type public.clip_status as enum ('pending', 'approved', 'rejected');
 

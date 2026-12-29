@@ -539,6 +539,7 @@ export type Database = {
           clip_max_seconds: number;
           clip_title_max: number;
           clip_title_min: number;
+          clip_types: string[];
           finalists: number;
           min_candidates: number;
         }[];

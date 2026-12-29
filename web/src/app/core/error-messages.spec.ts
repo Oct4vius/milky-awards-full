@@ -19,6 +19,12 @@ describe('errorMessage', () => {
     expect(errorMessage(new AppError('constructor'))).toBe(GENERIC);
   });
 
+  it('covers what can go wrong with a file before the database sees it', () => {
+    for (const code of ['network', 'clip_too_big', 'clip_format', 'clip_too_long']) {
+      expect(errorMessage(new AppError(code))).not.toBe(GENERIC);
+    }
+  });
+
   it('covers every error the database can raise', () => {
     const migrations = join(process.cwd(), '..', 'supabase', 'migrations');
     const sql = readdirSync(migrations).map((file) => readFileSync(join(migrations, file), 'utf8'));

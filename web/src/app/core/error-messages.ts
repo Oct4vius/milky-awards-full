@@ -45,6 +45,11 @@ const MESSAGES = new Map<string, string>([
   ['invalid_clip_title', 'Ese título es muy corto o muy largo.'],
   ['invalid_link', 'Ese enlace no es de un video de YouTube. Cópialo otra vez.'],
   ['clip_too_long', 'Ese clip dura mucho. Córtalo y prueba otra vez.'],
+  ['clip_too_big', 'Ese video pesa mucho. Hazlo más corto o súbelo a YouTube y pega el enlace.'],
+  [
+    'clip_format',
+    'Ese tipo de video no corre aquí. Pásalo a MP4 o súbelo a YouTube y pega el enlace.',
+  ],
   ['clip_missing', 'El video no llegó completo. Mándalo otra vez.'],
   ['clip_not_found', 'Ese clip ya no se puede elegir. Elige otro.'],
   [
