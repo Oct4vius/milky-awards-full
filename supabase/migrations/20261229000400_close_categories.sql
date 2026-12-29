@@ -59,9 +59,7 @@ declare
   v_open_places integer;
 begin
   perform private.require_admin();
-  -- Wait for changes being saved, then keep everyone else out.
-  perform 1 from public.editions where stage <> 'finished' for update;
-  v_edition := private.require_stage('categories');
+  v_edition := private.lock_stage('categories');
 
   if coalesce(private.stage_deadline(v_edition) > now(), false) then
     raise exception 'stage_still_open';

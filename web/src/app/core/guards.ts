@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Session, SessionStatus } from './session';
 
 /** Where each kind of visitor belongs. */
-const HOME: Record<SessionStatus, string> = {
+export const HOME: Record<SessionStatus, string> = {
   loading: '/entrar',
   'signed-out': '/entrar',
   error: '/entrar',

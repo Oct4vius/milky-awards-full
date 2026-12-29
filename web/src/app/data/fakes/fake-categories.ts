@@ -2,6 +2,12 @@ import { AppError } from '../app-error';
 import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
 import { Category, CategoryKind, CategoryRules, ReviewDecision } from '../models';
 
+/** Why a title is taken when members cannot see the category that has it. */
+const TAKEN: Partial<Record<Category['status'], string>> = {
+  rejected: 'already_rejected',
+  suggested: 'already_suggested',
+};
+
 let created = 0;
 
 export function aCategory(changes: Partial<Category> = {}): Category {
@@ -98,8 +104,7 @@ export class FakeCategories implements CategoryReader, CategorySupporter, Catego
     const same = this.items.find(
       (item) => item.title.toLowerCase() === title.toLowerCase() && item.id !== except,
     );
-    if (same)
-      throw new AppError(same.status === 'rejected' ? 'already_rejected' : 'duplicate_title');
+    if (same) throw new AppError(TAKEN[same.status] ?? 'duplicate_title');
   }
 
   private async request(name: string): Promise<void> {

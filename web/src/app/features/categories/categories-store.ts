@@ -4,6 +4,9 @@ import { AppError } from '../../data/app-error';
 import { CategoryReader, CategorySupporter } from '../../data/categories';
 import { Category, CategoryRules } from '../../data/models';
 
+/** A second tap this close to the first is the same tap, not a change of mind. */
+const DOUBLE_TAP = 500;
+
 const STAGE_MOVED = ['stage_closed', 'wrong_stage', 'no_edition'];
 
 /** State of the categories page. */
@@ -18,6 +21,7 @@ export class CategoriesStore {
   private readonly _error = signal<unknown>(null);
   private readonly _failure = signal<{ id: string; error: unknown } | null>(null);
   private readonly saving = new Set<string>();
+  private readonly lastTap = new Map<string, number>();
 
   readonly items = this._items.asReadonly();
   /** Null until loaded. */
@@ -47,7 +51,9 @@ export class CategoriesStore {
 
   async toggleSupport(id: string): Promise<void> {
     const before = this._items().find((item) => item.id === id);
-    if (!before || this.saving.has(id)) return;
+    const repeated = Date.now() - (this.lastTap.get(id) ?? 0) < DOUBLE_TAP;
+    if (!before || repeated || this.saving.has(id)) return;
+    this.lastTap.set(id, Date.now());
 
     const supported = !before.supported_by_me;
     this.saving.add(id);

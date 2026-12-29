@@ -6,6 +6,10 @@ import { Member } from '../data/models';
 
 export type SessionStatus = 'loading' | 'signed-out' | 'not-invited' | 'member' | 'error';
 
+function isNotInvited(error: unknown): boolean {
+  return error instanceof AppError && error.code === 'not_invited';
+}
+
 /** Who is using the app. */
 @Injectable({ providedIn: 'root' })
 export class Session {
@@ -37,6 +41,16 @@ export class Session {
     return this.ready();
   }
 
+  /** Checks that a member is still invited. Any other failure changes nothing. */
+  async verify(): Promise<void> {
+    if (this._status() !== 'member') return;
+    try {
+      await this.claimer.claim();
+    } catch (error) {
+      if (isNotInvited(error)) this.set('not-invited');
+    }
+  }
+
   signIn(): Promise<void> {
     return this.auth.signInWithDiscord();
   }
@@ -50,7 +64,7 @@ export class Session {
       if (!(await this.auth.isSignedIn())) return this.set('signed-out');
       this.set('member', { member: await this.claimer.claim() });
     } catch (error) {
-      if (error instanceof AppError && error.code === 'not_invited') return this.set('not-invited');
+      if (isNotInvited(error)) return this.set('not-invited');
       this.set('error', { error });
     }
   }

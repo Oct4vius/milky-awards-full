@@ -69,9 +69,11 @@ declare
   v_avatar text;
   v_member public.members;
 begin
+  -- Discord ends today's usernames in #0. Old tags such as fulano#1234 stay whole, so they match
+  -- no invite: many people could share the name before the #.
   -- auth.identities is written by Supabase Auth. User metadata can be edited by the user.
   select i.provider_id,
-         private.normalize_username(split_part(i.identity_data ->> 'name', '#', 1)),
+         private.normalize_username(regexp_replace(i.identity_data ->> 'name', '#0$', '')),
          i.identity_data ->> 'picture'
     into v_discord_id, v_username, v_avatar
     from auth.identities i
@@ -109,12 +111,15 @@ end $$;
 
 -- Managing the invite list ----------------------------------------------------------
 
--- Raises last_admin if the change would leave nobody in charge.
+-- Raises last_admin if the change would leave nobody in charge. An admin who has never signed in
+-- does not count: nobody knows yet whether they can.
 create function private.assert_admin_remains(p_leaving uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   perform 1 from public.members where is_admin and active order by id for update;
-  if not exists (select 1 from public.members where is_admin and active and id <> p_leaving) then
+  if not exists (
+    select 1 from public.members where is_admin and active and user_id is not null and id <> p_leaving
+  ) then
     raise exception 'last_admin';
   end if;
 end $$;
@@ -151,7 +156,9 @@ begin
     return v_member_id;
   end if;
 
-  if not coalesce(p_is_admin, false) then
+  -- Changing the username also takes the access away, see below.
+  if not coalesce(p_is_admin, false)
+     or exists (select 1 from public.members where id = p_id and discord_username <> v_username) then
     perform private.assert_admin_remains(p_id);
   end if;
 

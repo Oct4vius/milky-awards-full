@@ -40,6 +40,16 @@ begin
   return v_edition;
 end $$;
 
+-- Like require_stage, but waits for changes being saved and keeps everyone else out until the end.
+-- For admin changes that depend on a count. Never call it after require_stage: two admins holding
+-- the shared lock would wait for each other forever.
+create function private.lock_stage(p_stage public.edition_stage) returns public.editions
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from public.editions where stage <> 'finished' for update;
+  return private.require_stage(p_stage);
+end $$;
+
 -- Same, and the deadline has not passed. Every member write goes through here.
 create function private.require_open_stage(p_stage public.edition_stage) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -66,6 +76,10 @@ declare
   v_id uuid;
 begin
   perform private.require_admin();
+  -- The year cannot be changed later, so a typo stops here.
+  if p_year is null or abs(p_year - extract(year from now())) > 1 then
+    raise exception 'invalid_year';
+  end if;
   perform private.require_future(p_closes_at);
   if exists (select 1 from public.editions where stage <> 'finished') then
     raise exception 'edition_in_progress';

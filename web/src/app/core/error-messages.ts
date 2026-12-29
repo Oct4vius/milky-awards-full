@@ -19,11 +19,13 @@ const MESSAGES = new Map<string, string>([
   ['stage_still_open', 'Todavía hay tiempo corriendo. Cierra la etapa antes de pasar a la otra.'],
   ['deadline_in_past', 'Esa fecha ya pasó. Pon una que esté por venir.'],
   ['edition_in_progress', 'Ya hay unos premios en marcha. Termínalos antes de empezar otros.'],
+  ['invalid_year', 'Ese año no cuadra. Pon el de ahora, el pasado o el que viene.'],
   ['year_taken', 'Ese año ya tuvo sus premios.'],
 
   // Categories
   ['duplicate_title', 'Esa vaina ya existe, di otra.'],
   ['already_rejected', 'Mentira, ete no va no. Esa ya la rechazaron.'],
+  ['already_suggested', 'Ya alguien la sugirió. Falta que un admin la mire.'],
   ['invalid_title', 'Ese título es muy corto o muy largo.'],
   ['invalid_description', 'Te pasaste escribiendo. Acorta la descripción.'],
   ['not_supportable', 'Esa categoría no se puede apoyar. Recarga para ver cómo quedó.'],
@@ -39,7 +41,7 @@ const MESSAGES = new Map<string, string>([
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
   ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
-  ['last_admin', 'No nos podemos quedar sin admins. Nombra otro primero.'],
+  ['last_admin', 'No nos podemos quedar sin admins. Nombra otro y que entre primero.'],
   ['member_not_found', 'Esa persona ya no está en la lista. Recarga la página.'],
 ]);
 

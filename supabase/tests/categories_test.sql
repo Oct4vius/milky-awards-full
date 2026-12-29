@@ -1,5 +1,5 @@
 begin;
-select plan(39);
+select plan(42);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'fulano');
@@ -47,6 +47,7 @@ select results_eq(
   $$select supports, supported_by_me from list_categories() where id = 'c0000000-0000-0000-0000-000000000001'$$,
   $$values (1, false)$$, 'the list shows the total and my own choice');
 select is_empty($$select id from list_categories() where title like 'Peor%'$$, 'pending suggestions are hidden from others');
+select throws_ok($$select suggest_category('peor excusa', null)$$, 'P0001', 'already_suggested', 'so a repeated one says that it is waiting');
 select is_empty($$select id from list_categories() where suggested_by_name is not null$$, 'members do not see who suggested');
 select throws_ok($$select set_category_support('c0000000-0000-0000-0000-000000000002', true)$$, 'P0001', 'not_supportable', 'required ones need no support');
 select throws_ok($$select set_category_support('c0000000-0000-0000-0000-000000000003', true)$$, 'P0001', 'not_supportable', 'rejected ones cannot be supported');
@@ -71,6 +72,7 @@ select lives_ok($$select admin_create_required('Obligatoria ' || n, null, 'perso
 select throws_ok($$select admin_create_required('Una más', null, 'person')$$, 'P0001', 'too_many_required', 'the 16th is refused');
 select admin_review_category((select id from list_categories() where title = 'Obligatoria 15'), false, null, null);
 select lives_ok($$select admin_create_required('Una más', null, 'person')$$, 'rejecting a required one frees its place');
+select throws_ok($$select admin_review_category((select id from list_categories() where title = 'Obligatoria 15'), true, 'Obligatoria 15', 'person')$$, 'P0001', 'too_many_required', 'and it cannot come back once taken');
 
 -- After the deadline ----------------------------------------------------------------
 select admin_set_deadline(null);
@@ -79,6 +81,10 @@ select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select throws_ok($$select set_category_support('c0000000-0000-0000-0000-000000000001', false)$$, 'P0001', 'stage_closed', 'no changes of support once closed');
 select throws_ok($$select suggest_category('Otra', null)$$, 'P0001', 'stage_closed', 'no suggestions once closed');
 
+select tests.act_as_owner();
+insert into public.editions (year, stage) values (2099, 'finished');
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select isnt_empty('select id from list_categories()', 'the edition in progress goes before any finished one');
 select tests.act_as('a0000000-0000-0000-0000-000000000004');
 select throws_ok('select * from list_categories()', 'P0001', 'not_a_member', 'outsiders see nothing');
 

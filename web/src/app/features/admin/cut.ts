@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  resource,
+  signal,
+} from '@angular/core';
 import { Action } from '../../core/action';
 import { STAGES } from '../../core/stages';
 import { supportCount } from '../../core/support-count';
@@ -25,7 +34,6 @@ export class Cut {
   protected readonly nextStage = STAGES[1].title;
   protected readonly action = new Action();
   protected readonly closesAt = signal<Date | null>(null);
-  protected readonly chosen = signal<ReadonlySet<string>>(new Set());
 
   /** Asked again when the stage closes, since that fixes the result. */
   protected readonly lines = resource({
@@ -41,6 +49,12 @@ export class Cut {
       { title: 'Se quedan fuera', lines: this.out() },
     ].filter((group) => group.lines.length),
   );
+  /** Only what is still tied survives a new preview. */
+  protected readonly chosen = linkedSignal<CutLine[], ReadonlySet<string>>({
+    source: this.tied,
+    computation: (tied, previous) =>
+      new Set(tied.map((line) => line.category_id).filter((id) => previous?.value.has(id))),
+  });
   /** How many of the tied ones still fit. */
   protected readonly places = computed(() =>
     this.lines.hasValue() ? (this.lines.value()[0]?.open_places ?? 0) : 0,
@@ -66,6 +80,7 @@ export class Cut {
     if (!closesAt) return;
     const work = () => this.stages.closeCategories([...this.chosen()], closesAt);
     if (await this.action.run(work)) this.closed.emit();
+    else this.lines.reload(); // what was on screen may no longer be true
   }
 
   private withOutcome(outcome: CutLine['outcome']) {

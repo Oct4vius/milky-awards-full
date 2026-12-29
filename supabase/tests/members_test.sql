@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(33);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'fulano', 'https://x/a.png');
@@ -26,6 +26,10 @@ select isnt(admin_save_member(null, 'Nueva', 'nueva', false), null, 'an admin in
 select is((select count(*)::int from admin_list_members()), 4, 'an admin lists every invite');
 select throws_ok($$select admin_set_member_active('b0000000-0000-0000-0000-000000000002', false)$$, 'P0001', 'last_admin', 'the last admin cannot be deactivated');
 select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefa', false)$$, 'P0001', 'last_admin', 'the last admin cannot be demoted');
+select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefaa', true)$$, 'P0001', 'last_admin', 'the last admin cannot lock themselves out with a typo');
+select admin_save_member('b0000000-0000-0000-0000-000000000005', 'Pendiente', 'pendiente', true);
+select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefa', false)$$, 'P0001', 'last_admin', 'an admin who never signed in does not count');
+select admin_save_member('b0000000-0000-0000-0000-000000000005', 'Pendiente', 'pendiente', false);
 
 -- A guest claims the invite -----------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
@@ -52,6 +56,14 @@ select throws_ok('select claim_membership()', 'P0001', 'not_invited', 'editable 
 select is_empty('select id from members', 'outsiders see nobody');
 select tests.act_as('a0000000-0000-0000-0000-000000000004');
 select throws_ok('select claim_membership()', 'P0001', 'not_invited', 'an email account gets nothing');
+
+-- Old Discord tags, where many people could share the name before the #
+select tests.act_as_owner();
+update auth.identities set identity_data = identity_data || '{"name":"pendiente#1234"}' where provider_id = '1003';
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+select throws_ok('select claim_membership()', 'P0001', 'not_invited', 'an old tag is not the username before its #');
+select tests.act_as_owner();
+update auth.identities set identity_data = identity_data || '{"name":"intruso#0"}' where provider_id = '1003';
 
 -- A claimed invite cannot be taken over by reusing the username
 select tests.act_as_owner();

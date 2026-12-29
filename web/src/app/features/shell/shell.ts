@@ -1,5 +1,6 @@
 import { Component, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { HOME } from '../../core/guards';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
 
@@ -31,7 +32,9 @@ export class Shell {
   constructor() {
     const router = inject(Router);
     effect(() => {
-      if (this.session.status() === 'signed-out') void router.navigateByUrl('/entrar');
+      const status = this.session.status();
+      if (status === 'signed-out' || status === 'not-invited')
+        void router.navigateByUrl(HOME[status]);
     });
   }
 }

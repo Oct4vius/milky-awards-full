@@ -74,10 +74,25 @@ declare
 begin
   select status into v_status from public.categories
    where edition_id = p_edition_id and title_key = private.title_key(p_title) and id is distinct from p_except;
+  -- These two are not in the lists that members see, so the error says where they are.
   if v_status = 'rejected' then
     raise exception 'already_rejected';
+  elsif v_status = 'suggested' then
+    raise exception 'already_suggested';
   elsif v_status is not null then
     raise exception 'duplicate_title';
+  end if;
+end $$;
+
+-- Raises if there is no place for one more required category. Needs private.lock_stage first, so that
+-- two admins cannot take the last place at once.
+create function private.assert_required_fits(p_edition_id uuid, p_except uuid default null) returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.categories
+       where edition_id = p_edition_id and origin = 'required' and status = 'approved'
+         and id is distinct from p_except) >= private.category_target() then
+    raise exception 'too_many_required';
   end if;
 end $$;
 
@@ -101,7 +116,9 @@ begin
            case when v_is_admin then m.display_name end
       from public.categories c
       left join public.members m on m.id = c.suggested_by
-     where c.edition_id = (select e.id from public.editions e order by e.year desc limit 1)
+     where c.edition_id = (
+             select e.id from public.editions e order by e.stage = 'finished', e.year desc limit 1
+           )
        and (v_is_admin or c.suggested_by = v_me or c.status in ('approved', 'selected', 'discarded'))
      order by c.origin, c.position nulls last, c.created_at, c.id;
 end $$;
@@ -158,7 +175,7 @@ create function public.admin_create_required(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_admin uuid := private.require_admin();
-  v_edition public.editions := private.require_stage('categories');
+  v_edition public.editions := private.lock_stage('categories');
   v_title text := private.tidy(p_title);
   v_description text := nullif(btrim(p_description), '');
   v_id uuid;
@@ -167,10 +184,7 @@ begin
   if p_kind is null then
     raise exception 'kind_required';
   end if;
-  if (select count(*) from public.categories where edition_id = v_edition.id and origin = 'required' and status = 'approved')
-     >= private.category_target() then
-    raise exception 'too_many_required';
-  end if;
+  perform private.assert_required_fits(v_edition.id);
   perform private.assert_title_free(v_edition.id, v_title);
   insert into public.categories (edition_id, title, title_key, description, kind, origin, status, suggested_by)
   values (v_edition.id, v_title, private.title_key(v_title), v_description, p_kind, 'required', 'approved', v_admin)
@@ -190,7 +204,7 @@ declare
   v_title text := private.tidy(p_title);
 begin
   perform private.require_admin();
-  v_edition := private.require_stage('categories');
+  v_edition := private.lock_stage('categories');
   if not exists (select 1 from public.categories where id = p_category and edition_id = v_edition.id) then
     raise exception 'category_not_found';
   end if;
@@ -200,6 +214,9 @@ begin
     return;
   end if;
 
+  if exists (select 1 from public.categories where id = p_category and origin = 'required') then
+    perform private.assert_required_fits(v_edition.id, p_category);
+  end if;
   perform private.check_category_text(v_title, null);
   if p_kind is null then
     raise exception 'kind_required';

@@ -114,4 +114,15 @@ describe('Categories', () => {
     expect(titles(section('Se quedaron fuera'))).toEqual(['No quedó']);
     expect(page.querySelector('button')).toBeNull();
   });
+
+  it('counts a double tap as one, even when the first is already saved', async () => {
+    const fake = new FakeCategories([aCategory({ id: 'one', title: 'Única' })]);
+    const { fixture, row } = await render(fake);
+    row('Única').querySelector('button')!.click();
+    await fixture.whenStable();
+    row('Única').querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(fake.requests).toEqual(['support one']);
+    expect(row('Única').textContent).toContain(WITHDRAW);
+  });
 });

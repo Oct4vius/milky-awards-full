@@ -40,7 +40,9 @@ Desde la raíz. La primera vez: `npm ci` y `npm --prefix web ci`.
 - `npm run db:reset`: rehace la base local con migraciones y `seed.sql`
 - `npm run db:test`: pgTAP
 - `npm run db:types`: regenera `database.types.ts`; hacerlo tras cada migración
-- `npm run e2e`: Playwright
+- `npm run e2e`: Playwright. Repone los datos locales de `seed.sql` antes de cada prueba
+
+Publicar: `docs/publicar.md`.
 
 La configuración de Supabase está en `supabase/config.jsonc`. Las claves de Discord para probar en local van en `supabase/.env`.
 
@@ -67,7 +69,8 @@ supabase/
 - **Límites y reglas** (15 categorías, 4 finalistas, 20 MB, 45 segundos): en una sola función o restricción de Postgres. Si la web los necesita, los lee de ahí.
 - **Tipos:** se derivan de `database.types.ts`, que se genera. No escribir a mano un tipo que ya existe.
 - **Textos de error:** solo en `core/error-messages.ts`.
-- **Permisos en SQL:** a través de `private.require_member()`, `private.require_admin()` y `private.require_open_stage()`, sin repetir la comprobación en cada función.
+- **Permisos en SQL:** a través de `private.require_member()`, `private.require_admin()` y `private.require_open_stage()`, sin repetir la comprobación en cada función. Si un cambio de admin depende de un recuento, `private.lock_stage()` en lugar de `require_stage()`, nunca después.
+- **Cambios desde la web:** cada botón que guarda usa `core/action.ts` (una vez a la vez, y su error). Lo difícil de deshacer, `shared/confirm-button.ts`.
 - **Piezas visuales:** si aparecen en dos pantallas, van a `shared/`. Colores y tipografía, como variables en `styles.css`.
 - Dos cosas que hoy se parecen pero cambian por motivos distintos **no** se unen.
 
@@ -96,7 +99,7 @@ supabase/
 
 - Primero la prueba que falla, luego el código.
 - **pgTAP:** permisos, secreto, unicidad, plazos, empates y cortes. Es lo más importante.
-- **Vitest:** estado y pantallas, con los fakes de `data/fakes/`.
+- **Vitest:** estado y pantallas, con los fakes de `data/fakes/` y `testing/render-screen.ts`, que usa la pantalla por sus textos.
 - **Playwright:** el recorrido completo de cada etapa.
 - GitHub Actions las ejecuta todas en cada push.
 - **No decir que algo funciona sin haber ejecutado sus pruebas.** Si fallan, enseñar la salida.

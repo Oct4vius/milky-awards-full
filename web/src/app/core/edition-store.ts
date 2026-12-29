@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { EditionReader } from '../data/editions';
 import { Edition } from '../data/models';
 import { Clock } from './clock';
+import { Session } from './session';
 import { STAGES } from './stages';
 
 /** The edition in progress, shared by every screen. */
@@ -9,6 +10,7 @@ import { STAGES } from './stages';
 export class EditionStore {
   private readonly reader = inject(EditionReader);
   private readonly clock = inject(Clock);
+  private readonly session = inject(Session);
 
   private readonly _edition = signal<Edition | null>(null);
   private readonly _loaded = signal(false);
@@ -36,7 +38,10 @@ export class EditionStore {
   async reload(): Promise<void> {
     this._error.set(null);
     try {
-      this._edition.set(await this.reader.current());
+      const edition = await this.reader.current();
+      // Someone just removed from the list also gets nothing, and should not be told otherwise.
+      if (!edition) await this.session.verify();
+      this._edition.set(edition);
       this.clock.refresh(); // a stage closed a moment ago must not look open
       this._loaded.set(true);
     } catch (error) {
