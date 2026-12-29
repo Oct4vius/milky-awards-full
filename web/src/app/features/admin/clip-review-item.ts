@@ -19,8 +19,7 @@ import { Notice } from '../../shared/notice';
       [(playing)]="playing"
     />
     <div>
-      <h3 class="text-xl leading-tight font-bold wrap-anywhere">{{ clip().title }}</h3>
-      <p class="wrap-anywhere">{{ clip().category_title }}</p>
+      <h4 class="text-xl leading-tight font-bold wrap-anywhere">{{ clip().title }}</h4>
       <p class="text-faint wrap-anywhere">Lo mandó {{ clip().author_name }}</p>
     </div>
     @if (action.error(); as message) {

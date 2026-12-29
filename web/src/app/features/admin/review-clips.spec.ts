@@ -20,12 +20,29 @@ describe('ReviewClips', () => {
     const nominations = withClips();
     const { row, press, has } = await renderScreen(ReviewClips, { nominations, edition });
     expect(row('El susto').closest('section')?.textContent).toContain('Por revisar');
-    expect(has('Grito más duro', row('El susto'))).toBe(true);
     expect(has('Lo mandó Luna', row('El susto'))).toBe(true);
     await press('Aprobar', row('El susto'));
     expect(nominations.clips[0].status).toBe('approved');
     expect(row('El susto').closest('section')?.textContent).toContain('Aprobados');
     expect(has('No queda ninguno por revisar')).toBe(true);
+  });
+
+  it('groups them by category', async () => {
+    const nominations = new FakeNominations();
+    nominations.clips = [
+      aClip({ id: 'a', title: 'La caída', category_title: 'Clip del año' }),
+      aClip({ id: 'b', title: 'La remontada', category_title: 'Clip del año' }),
+      aClip({ id: 'c', title: 'A las tres', category_title: 'Grito más duro' }),
+    ];
+    const { page } = await renderScreen(ReviewClips, { nominations, edition });
+    const lists = [...page.querySelectorAll('ul')].map((list) => [
+      list.previousElementSibling?.textContent?.trim(),
+      ...[...list.querySelectorAll('h4')].map((title) => title.textContent?.trim()),
+    ]);
+    expect(lists).toEqual([
+      ['Clip del año', 'La caída', 'La remontada'],
+      ['Grito más duro', 'A las tres'],
+    ]);
   });
 
   it('rejects after confirming, also what was approved', async () => {

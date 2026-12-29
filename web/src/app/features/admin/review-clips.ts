@@ -1,8 +1,18 @@
 import { Component, computed, inject, resource } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
 import { ClipAdmin } from '../../data/clips';
+import { ClipToReview } from '../../data/models';
 import { ClipReviewItem } from './clip-review-item';
 import { LoadState } from './load-state';
+
+/** They arrive in the order of the categories. */
+function byCategory(clips: ClipToReview[]) {
+  const categories = new Map<string, ClipToReview[]>();
+  for (const clip of clips) {
+    categories.set(clip.category_title, [...(categories.get(clip.category_title) ?? []), clip]);
+  }
+  return [...categories].map(([title, clips]) => ({ title, clips }));
+}
 
 @Component({
   selector: 'app-review-clips',
@@ -18,19 +28,25 @@ import { LoadState } from './load-state';
         @for (group of groups(); track group.title) {
           <section>
             <h2 class="mb-5 text-3xl">{{ group.title }}</h2>
-            <ul class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              @for (clip of group.clips; track clip.id) {
-                <li
-                  app-clip-review-item
-                  [clip]="clip"
-                  [editable]="editable()"
-                  (reviewed)="clips.reload()"
-                ></li>
+            <div class="flex flex-col gap-10">
+              @for (category of group.categories; track category.title) {
+                <div>
+                  <h3 class="mb-4 text-2xl font-bold wrap-anywhere">{{ category.title }}</h3>
+                  <ul class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                    @for (clip of category.clips; track clip.id) {
+                      <li
+                        app-clip-review-item
+                        [clip]="clip"
+                        [editable]="editable()"
+                        (reviewed)="clips.reload()"
+                      ></li>
+                    }
+                  </ul>
+                </div>
+              } @empty {
+                <p class="text-lg">{{ group.none }}</p>
               }
-            </ul>
-            @if (!group.clips.length) {
-              <p class="text-lg">{{ group.none }}</p>
-            }
+            </div>
           </section>
         }
       </div>
@@ -50,12 +66,12 @@ export class ReviewClips {
       {
         title: 'Por revisar',
         none: 'No queda ninguno por revisar.',
-        clips: clips.filter((clip) => clip.status === 'pending'),
+        categories: byCategory(clips.filter((clip) => clip.status === 'pending')),
       },
       {
         title: 'Aprobados',
         none: 'Todavía no hay ninguno.',
-        clips: clips.filter((clip) => clip.status === 'approved'),
+        categories: byCategory(clips.filter((clip) => clip.status === 'approved')),
       },
     ];
   });
