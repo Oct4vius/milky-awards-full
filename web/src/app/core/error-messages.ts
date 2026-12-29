@@ -11,6 +11,7 @@ const MESSAGES = new Map<string, string>([
   ['not_invited', 'Tú no estás en la lista, mi loco. Pídele a un admin que te anote.'],
   ['not_a_member', 'Ya tú no estás en la lista. Habla con un admin.'],
   ['not_admin', 'Eso es cosa de admins.'],
+  ['not_owner', 'Eso solo lo puede hacer quien manda en los premios.'],
 
   // Stages
   ['no_edition', 'Todavía no hay premios en marcha.'],

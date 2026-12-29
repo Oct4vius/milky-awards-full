@@ -8,7 +8,7 @@ export type Edition = Tables<'editions'>;
 /** What members can see of each other. */
 export type Member = Pick<
   Functions['claim_membership']['Returns'],
-  'id' | 'display_name' | 'avatar_url' | 'is_admin'
+  'id' | 'display_name' | 'avatar_url' | 'is_admin' | 'is_owner'
 >;
 
 export type CategoryRules = Functions['category_rules']['Returns'][number];

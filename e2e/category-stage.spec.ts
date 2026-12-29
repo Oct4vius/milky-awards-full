@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { resetData } from './database';
-import { signInAs } from './session';
+import { claimAtOnce, signInAs } from './session';
 
 const IDEA = 'Rey del ragequit';
 
@@ -100,6 +100,11 @@ test('an admin deletes awards opened by mistake and opens them again', async ({ 
   await page.getByRole('button', { name: 'Sí, abrir' }).click();
   await expect(page.getByText(`Milky Awards ${year}`)).toBeVisible();
   await expect(page.getByText('Todavía no hay ninguna categoría aprobada.')).toBeVisible();
+});
+
+test('the first sign-in works in several tabs at once', async ({ page }) => {
+  const statuses = await claimAtOnce(page, 'miembro@local.test', 8);
+  expect(statuses).toEqual(Array(8).fill(200));
 });
 
 test('someone without an invite stays outside', async ({ page }) => {

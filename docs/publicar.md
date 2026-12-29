@@ -43,11 +43,11 @@ Van en MP4, con el nombre de su etapa (`categories`, `nominations`, `voting`, `g
 La lista de invitados empieza vacía, así que nadie puede entrar. En el **SQL Editor** de Supabase, con tus datos:
 
 ```sql
-insert into public.members (display_name, discord_username, is_admin)
-values ('Tu nombre', 'tu_usuario_de_discord', true);
+insert into public.members (display_name, discord_username, is_admin, is_owner)
+values ('Tu nombre', 'tu_usuario_de_discord', true, true);
 ```
 
-El usuario de Discord va en minúsculas y sin `@`. A los demás los invitas desde la web, en **Admin → Invitados**.
+El usuario de Discord va en minúsculas y sin `@`. `is_owner` te marca como dueño: eres la única persona que puede borrar unos premios abiertos por error. A los demás los invitas desde la web, en **Admin → Invitados**.
 
 ## 5. Web
 

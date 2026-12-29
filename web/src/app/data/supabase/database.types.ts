@@ -136,6 +136,7 @@ export type Database = {
           display_name: string;
           id: string;
           is_admin: boolean;
+          is_owner: boolean;
           user_id: string | null;
         };
         ComputedFields: never;
@@ -148,6 +149,7 @@ export type Database = {
           display_name: string;
           id?: string;
           is_admin?: boolean;
+          is_owner?: boolean;
           user_id?: string | null;
         };
         Update: {
@@ -159,6 +161,7 @@ export type Database = {
           display_name?: string;
           id?: string;
           is_admin?: boolean;
+          is_owner?: boolean;
           user_id?: string | null;
         };
         Relationships: [];
@@ -201,6 +204,7 @@ export type Database = {
           display_name: string;
           id: string;
           is_admin: boolean;
+          is_owner: boolean;
           user_id: string | null;
         }[];
         SetofOptions: {
@@ -261,6 +265,7 @@ export type Database = {
           display_name: string;
           id: string;
           is_admin: boolean;
+          is_owner: boolean;
           user_id: string | null;
         };
         SetofOptions: {

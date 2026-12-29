@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
+import { Session } from '../../core/session';
 import { formatDate, timeLeft } from '../../core/time';
 import { Cut } from './cut';
 import { DeadlineForm } from './deadline-form';
@@ -30,7 +31,7 @@ import { NewEdition } from './new-edition';
           @if (current.stage.deadline) {
             <app-deadline-form [open]="current.open" (moved)="editions.reload()" />
           }
-          @if (current.stage.id === 'categories' && editions.edition(); as edition) {
+          @if (canDelete() && editions.edition(); as edition) {
             <app-delete-edition class="mt-6" [edition]="edition" (deleted)="editions.reload()" />
           }
         </section>
@@ -48,6 +49,13 @@ import { NewEdition } from './new-edition';
 })
 export class Stage {
   protected readonly editions = inject(EditionStore);
+  private readonly session = inject(Session);
+
+  protected readonly canDelete = computed(
+    () =>
+      this.session.member()?.is_owner === true &&
+      this.editions.current()?.stage.id === 'categories',
+  );
 
   protected readonly deadline = computed(() => {
     const current = this.editions.current();

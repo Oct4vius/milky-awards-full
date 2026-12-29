@@ -7,6 +7,7 @@ export const FULANO: Member = {
   display_name: 'Fulano',
   avatar_url: null,
   is_admin: false,
+  is_owner: false,
 };
 
 export const JEFA: Member = {
@@ -14,6 +15,15 @@ export const JEFA: Member = {
   display_name: 'La Jefa',
   avatar_url: null,
   is_admin: true,
+  is_owner: false,
+};
+
+/** The admin who owns the awards. */
+export const DUENA: Member = {
+  ...JEFA,
+  id: 'member-duena',
+  display_name: 'La Dueña',
+  is_owner: true,
 };
 
 export class FakeMembershipClaimer extends MembershipClaimer {

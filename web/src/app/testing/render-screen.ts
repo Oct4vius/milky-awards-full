@@ -1,11 +1,13 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Session } from '../core/session';
 import { FakeDataOptions, provideFakeData } from '../data/fakes/provide-fake-data';
 
 /** Renders a screen on fake data, with helpers to use it as a person would: by its texts. */
 export async function renderScreen(screen: Type<unknown>, options: FakeDataOptions = {}) {
   TestBed.configureTestingModule({ providers: [provideRouter([]), provideFakeData(options)] });
+  await TestBed.inject(Session).ready(); // as the route guards do
   const fixture = TestBed.createComponent(screen);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;

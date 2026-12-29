@@ -35,7 +35,7 @@ Una edición por año. Siempre está en una de estas etapas:
 - Las tres primeras tienen fecha de cierre. Pasada la fecha, la base de datos rechaza cambios y la portada dice que se está contando.
 - **Un admin pulsa para pasar a la siguiente etapa.** No ocurre sola, porque puede haber empates que resolver. También puede adelantar o alargar el cierre.
 - No se vuelve a una etapa anterior.
-- **[Tú]** Un admin puede borrar unos premios abiertos por error, solo durante la etapa de categorías y después de ver cuántas categorías y apoyos se pierden. La lista de invitados no se toca.
+- **[Tú]** Solo **el dueño** de la web, y no los demás admins, puede borrar unos premios abiertos por error, solo durante la etapa de categorías y después de ver cuántas categorías y apoyos se pierden. La lista de invitados no se toca. Hay un único dueño, se marca a mano en la base de datos y va unido a su cuenta de Discord.
 
 ### 1. Categorías
 

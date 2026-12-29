@@ -23,10 +23,10 @@ select pg_temp.seed_user('5eed0000-0000-0000-0000-000000000001', 'admin@local.te
 select pg_temp.seed_user('5eed0000-0000-0000-0000-000000000002', 'miembro@local.test', '9002', 'miembro_local');
 select pg_temp.seed_user('5eed0000-0000-0000-0000-000000000003', 'intruso@local.test', '9003', 'intruso_local');
 
-insert into public.members (display_name, discord_username, is_admin) values
-  ('Admin Local', 'admin_local', true),
-  ('Miembro Local', 'miembro_local', false),
-  ('Nunca Entró', 'nunca_entro', false);
+insert into public.members (display_name, discord_username, is_admin, is_owner) values
+  ('Admin Local', 'admin_local', true, true),
+  ('Miembro Local', 'miembro_local', false, false),
+  ('Nunca Entró', 'nunca_entro', false, false);
 
 insert into public.editions (year, categories_close_at) values (2026, now() + interval '7 days');
 
