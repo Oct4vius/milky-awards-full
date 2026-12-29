@@ -97,6 +97,17 @@ export class FakeEditions implements EditionReader, StageAdmin {
   }
 }
 
+export function aCategoryStatus(changes: Partial<NominationStatus> = {}): NominationStatus {
+  lines++;
+  return {
+    category_id: `status-${lines}`,
+    title: `Categoría ${lines}`,
+    enough: true,
+    pending_clips: 0,
+    ...changes,
+  };
+}
+
 export class FakeNominationCloser implements NominationCloser {
   constructor(
     private readonly editions: FakeEditions,

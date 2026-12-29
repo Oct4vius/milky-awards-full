@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
 import { Session } from '../../core/session';
 import { formatDate, timeLeft } from '../../core/time';
+import { CloseNominations } from './close-nominations';
 import { Cut } from './cut';
 import { DeadlineForm } from './deadline-form';
 import { DeleteEdition } from './delete-edition';
@@ -10,7 +11,7 @@ import { NewEdition } from './new-edition';
 
 @Component({
   selector: 'app-stage',
-  imports: [Cut, DeadlineForm, DeleteEdition, LoadState, NewEdition],
+  imports: [CloseNominations, Cut, DeadlineForm, DeleteEdition, LoadState, NewEdition],
   template: `
     <h1 class="mb-6 text-5xl md:text-6xl">Etapa</h1>
     @if (editions.error() || !editions.loaded()) {
@@ -37,6 +38,8 @@ import { NewEdition } from './new-edition';
         </section>
         @if (current.stage.id === 'categories') {
           <app-cut [open]="current.open" (closed)="editions.reload()" />
+        } @else if (current.stage.id === 'nominations') {
+          <app-close-nominations [open]="current.open" (closed)="editions.reload()" />
         }
       </div>
     } @else {

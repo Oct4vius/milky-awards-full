@@ -24,6 +24,7 @@ export class Admin {
   protected readonly pages = [
     { path: 'etapa', title: 'Etapa' },
     { path: 'categorias', title: 'Categorías' },
+    { path: 'clips', title: 'Clips' },
     { path: 'invitados', title: 'Invitados' },
   ];
 }

@@ -46,6 +46,10 @@ export const routes: Routes = [
               import('./features/admin/review-categories').then((m) => m.ReviewCategories),
           },
           {
+            path: 'clips',
+            loadComponent: () => import('./features/admin/review-clips').then((m) => m.ReviewClips),
+          },
+          {
             path: 'invitados',
             loadComponent: () => import('./features/admin/members').then((m) => m.Members),
           },
