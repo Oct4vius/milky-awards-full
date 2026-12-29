@@ -62,6 +62,10 @@ const MESSAGES = new Map<string, string>([
   ],
   ['category_has_enough', 'Esa categoría ya tiene con qué competir. No hace falta sacarla.'],
 
+  // Votes
+  ['self_vote', '¿Por ti mismo? Mentira, ete no va no. Vota por otro.'],
+  ['finalist_not_found', 'Por ahí ya no se puede votar. Escoge otra opción.'],
+
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],

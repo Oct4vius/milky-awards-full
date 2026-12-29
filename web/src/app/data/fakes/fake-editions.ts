@@ -1,6 +1,6 @@
 import { AppError } from '../app-error';
-import { EditionReader, NominationCloser, StageAdmin } from '../editions';
-import { CutLine, Edition, EditionContents, NominationStatus } from '../models';
+import { EditionReader, NominationCloser, StageAdmin, VotingCloser } from '../editions';
+import { CutLine, Edition, EditionContents, NominationStatus, VotingStatus } from '../models';
 
 export const HOUR = 3_600_000;
 
@@ -56,7 +56,8 @@ export class FakeEditions implements EditionReader, StageAdmin {
     if (closesAt) this.requireFuture(closesAt);
     const deadline = (closesAt ?? new Date(Date.now() - 1)).toISOString();
     if (edition.stage === 'categories') edition.categories_close_at = deadline;
-    else edition.nominations_close_at = deadline;
+    else if (edition.stage === 'nominations') edition.nominations_close_at = deadline;
+    else edition.voting_close_at = deadline;
   }
 
   async countContents(): Promise<EditionContents> {
@@ -146,5 +147,26 @@ export class FakeNominationCloser implements NominationCloser {
       throw new AppError('stage_still_open');
     }
     return edition;
+  }
+}
+
+export class FakeVotingCloser implements VotingCloser {
+  /** When set, closing fails with it. */
+  failure: AppError | null = null;
+
+  constructor(
+    private readonly editions: FakeEditions,
+    public result: VotingStatus = { finished: 0, voters: 0 },
+  ) {}
+
+  async status(): Promise<VotingStatus> {
+    return { ...this.result };
+  }
+
+  async close(): Promise<void> {
+    if (this.failure) throw this.failure;
+    const edition = this.editions.edition();
+    if (Date.parse(edition.voting_close_at!) > Date.now()) throw new AppError('stage_still_open');
+    edition.stage = 'gala';
   }
 }

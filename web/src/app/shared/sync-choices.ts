@@ -3,7 +3,7 @@
  * does not undo it if the choice fails so fast that, for Angular, nothing changed.
  */
 export function syncChoices(group: HTMLElement, chosen: string[]): void {
-  for (const box of group.querySelectorAll<HTMLInputElement>('input[type=checkbox]')) {
+  for (const box of group.querySelectorAll<HTMLInputElement>('input')) {
     box.checked = chosen.includes(box.value);
   }
 }

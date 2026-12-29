@@ -124,7 +124,7 @@
     }
   }
 
-  /* One of several options: a label around its radio button. Yours is pink. */
+  /* One of several options: a label around its radio button or checkbox. Yours is pink. */
   .choice {
     display: inline-flex;
     max-width: 100%;

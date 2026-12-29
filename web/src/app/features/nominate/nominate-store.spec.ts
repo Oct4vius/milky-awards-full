@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { EditionStore } from '../../core/edition-store';
 import { AppError } from '../../data/app-error';
 import { aPerson, aStep, FakeNominations } from '../../data/fakes/fake-nominations';
 import { provideFakeData } from '../../data/fakes/provide-fake-data';
@@ -16,7 +17,8 @@ describe('NominateStore', () => {
       providers: [provideFakeData({ nominations }), NominateStore],
     });
     const store = TestBed.inject(NominateStore);
-    await store.load();
+    await TestBed.inject(EditionStore).reload();
+    await store.choices.load();
 
     // The list is read before the choice is saved, and arrives after it is shown.
     const old = await nominations.list();
@@ -24,10 +26,10 @@ describe('NominateStore', () => {
     nominations.nominatePerson = () => new Promise((resolve) => (save = resolve));
     const choosing = store.setPerson('b', luna, true);
     nominations.list = async () => old;
-    await store.load();
+    await store.choices.load();
     save();
     await choosing;
-    expect(store.steps()?.[1].chosen_names).toEqual(['Luna']);
+    expect(store.choices.steps()?.[1].chosen_names).toEqual(['Luna']);
   });
 
   it('undoes only the choice that failed', async () => {
@@ -36,7 +38,8 @@ describe('NominateStore', () => {
       providers: [provideFakeData({ nominations }), NominateStore],
     });
     const store = TestBed.inject(NominateStore);
-    await store.load();
+    await TestBed.inject(EditionStore).reload();
+    await store.choices.load();
     const [luna, mengana] = nominations.people.slice(1);
     const save = nominations.nominatePerson.bind(nominations);
     nominations.nominatePerson = async (category, person) => {
@@ -44,7 +47,7 @@ describe('NominateStore', () => {
       return save(category, person);
     };
     await Promise.all([store.setPerson('a', luna, true), store.setPerson('a', mengana, true)]);
-    expect(store.steps()?.[0].chosen_names).toEqual(['Mengana']);
-    expect(store.failure()).toMatchObject({ code: 'network' });
+    expect(store.choices.steps()?.[0].chosen_names).toEqual(['Mengana']);
+    expect(store.choices.failure()).toContain('No hay conexión');
   });
 });

@@ -72,5 +72,18 @@ export interface VideoFile {
   seconds: number;
 }
 
+export type Finalist = Nullable<
+  Functions['list_finalists']['Returns'][number],
+  'avatar_url' | 'path' | 'youtube_id'
+>;
+/** A category of the vote. `finalist_id` is the one that this member voted for. */
+export type Ballot = Nullable<
+  Functions['list_votes']['Returns'][number],
+  'description' | 'finalist_id'
+> & { finalists: Finalist[] };
+
+/** How many people voted in every category, out of those who can. */
+export type VotingStatus = Functions['admin_voting_status']['Returns'][number];
+
 /** What a category lacks to go on to the vote. */
 export type NominationStatus = Functions['admin_nomination_status']['Returns'][number];

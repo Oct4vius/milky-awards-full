@@ -2,11 +2,12 @@ import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { AuthGateway } from '../auth-gateway';
 import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
 import { ClipAdmin, ClipReader, ClipSubmitter } from '../clips';
-import { EditionReader, NominationCloser, StageAdmin } from '../editions';
+import { EditionReader, NominationCloser, StageAdmin, VotingCloser } from '../editions';
 import { MemberAdmin, MembershipClaimer } from '../members';
 import { NominationReader, Nominator, ProgressReader } from '../nominations';
 import { PersonReader } from '../people';
 import { StageVideoReader } from '../stage-videos';
+import { BallotReader, Voter } from '../votes';
 import { SupabaseAuthGateway } from './supabase-auth';
 import { SupabaseCategories } from './supabase-categories';
 import { SupabaseClips } from './supabase-clips';
@@ -18,6 +19,7 @@ import {
   SupabasePeople,
 } from './supabase-nominations';
 import { SupabaseStageVideos } from './supabase-stage-videos';
+import { SupabaseVotes, SupabaseVotingCloser } from './supabase-votes';
 
 /** Connects every contract in `data/` to Supabase. */
 export function provideSupabaseData(): EnvironmentProviders {
@@ -42,6 +44,10 @@ export function provideSupabaseData(): EnvironmentProviders {
     { provide: ClipSubmitter, useExisting: SupabaseClips },
     { provide: ClipAdmin, useExisting: SupabaseClips },
     { provide: NominationCloser, useClass: SupabaseNominationCloser },
+    SupabaseVotes,
+    { provide: BallotReader, useExisting: SupabaseVotes },
+    { provide: Voter, useExisting: SupabaseVotes },
+    { provide: VotingCloser, useClass: SupabaseVotingCloser },
     { provide: StageVideoReader, useClass: SupabaseStageVideos },
   ]);
 }

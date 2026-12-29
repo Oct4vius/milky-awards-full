@@ -353,6 +353,47 @@ export type Database = {
           },
         ];
       };
+      votes: {
+        Row: {
+          category_id: string;
+          finalist_id: string;
+          member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          finalist_id: string;
+          member_id: string;
+        };
+        Update: {
+          category_id?: string;
+          finalist_id?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'votes_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'votes_finalist_id_category_id_fkey';
+            columns: ['finalist_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'finalists';
+            referencedColumns: ['id', 'category_id'];
+          },
+          {
+            foreignKeyName: 'votes_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -363,6 +404,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_close_nominations: { Args: { p_voting_close_at: string }; Returns: undefined };
+      admin_close_voting: { Args: Record<PropertyKey, never>; Returns: undefined };
       admin_count_edition: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -456,6 +498,14 @@ export type Database = {
       };
       admin_set_deadline: { Args: { p_closes_at: string }; Returns: undefined };
       admin_set_member_active: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
+      admin_voting_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          finished: number;
+          voters: number;
+        }[];
+      };
+      cast_vote: { Args: { p_finalist: string }; Returns: undefined };
       category_rules: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -512,6 +562,18 @@ export type Database = {
           youtube_id: string;
         }[];
       };
+      list_finalists: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_url: string;
+          category_id: string;
+          id: string;
+          mine: boolean;
+          name: string;
+          path: string;
+          youtube_id: string;
+        }[];
+      };
       list_nominations: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -520,6 +582,16 @@ export type Database = {
           chosen_names: string[];
           description: string;
           gone_names: string[];
+          kind: Database['public']['Enums']['category_kind'];
+          title: string;
+        }[];
+      };
+      list_votes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category_id: string;
+          description: string;
+          finalist_id: string;
           kind: Database['public']['Enums']['category_kind'];
           title: string;
         }[];

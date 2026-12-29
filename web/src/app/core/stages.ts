@@ -37,6 +37,8 @@ export const STAGES: readonly Stage[] = [
     title: 'Votación',
     summary: 'Un voto por categoría. Piénsalo bien.',
     deadline: 'voting_close_at',
+    hasSteps: true,
+    action: { path: '/votar', open: 'Votar', closed: 'Ver mis votos' },
   },
   { id: 'gala', title: 'Gala', summary: 'Nos vemos en Discord. Trae tu vaso de leche.' },
 ];

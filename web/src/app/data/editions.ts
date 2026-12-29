@@ -1,4 +1,4 @@
-import { CutLine, Edition, EditionContents, NominationStatus } from './models';
+import { CutLine, Edition, EditionContents, NominationStatus, VotingStatus } from './models';
 
 export abstract class EditionReader {
   /** The edition in progress, or null if there is none. */
@@ -24,4 +24,10 @@ export abstract class NominationCloser {
   /** Only for categories without enough candidates. */
   abstract dropCategory(id: string): Promise<void>;
   abstract close(votingClosesAt: Date): Promise<void>;
+}
+
+/** Ends the third stage. */
+export abstract class VotingCloser {
+  abstract status(): Promise<VotingStatus>;
+  abstract close(): Promise<void>;
 }

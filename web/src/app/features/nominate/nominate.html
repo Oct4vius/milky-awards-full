@@ -1,164 +1,55 @@
-<div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 pt-4 pb-16 sm:px-10">
-  <a class="link self-start" routerLink="/">Volver a la portada</a>
-
-  @if (error(); as message) {
-    <app-notice>
-      <span>{{ message }}</span>
-      <button class="link" type="button" (click)="reload()">Probar otra vez</button>
-    </app-notice>
-  } @else if (!steps()) {
-    <p class="text-faint" role="status">Sirviendo la leche…</p>
-  }
-
-  @if (failure(); as message) {
-    <app-notice>{{ message }}</app-notice>
-  }
-
-  @if (steps(); as steps) {
-    @if (!steps.length) {
-      <h1 class="text-[clamp(2.9rem,14vw,4rem)] md:text-7xl">Nominados</h1>
-      <p class="text-lg font-semibold">
-        Todavía no empieza. Primero hay que escoger las categorías.
-      </p>
-    } @else if (!store.open()) {
-      <header class="flex flex-col gap-3">
-        <h1 class="text-[clamp(2.9rem,14vw,4rem)] md:text-7xl">Nominados</h1>
-        <p class="text-lg font-semibold">
+<app-step-page
+  path="/nominar"
+  [texts]="texts()"
+  [steps]="steps()"
+  [current]="category()"
+  [open]="choices.open()"
+  [left]="choices.left()"
+  [error]="choices.error()"
+  [failure]="choices.failure()"
+  (retry)="choices.reload()"
+>
+  <div class="flex flex-col gap-3" step-status>
+    @if (view(); as view) {
+      <p class="min-h-7 text-lg font-semibold wrap-anywhere" role="status">
+        @if (view.answer; as answer) {
+          Nominaste {{ view.step.kind === 'person' ? 'a ' : '' }}{{ answer }}.
+          @if (view.left > 1) {
+            Te caben {{ view.left }} más.
+          } @else if (view.left === 1) {
+            Te cabe 1 más.
+          } @else {
+            Son {{ view.step.chosen_ids.length }}, el tope: para cambiar, quita uno.
+          }
+        } @else {
           {{
-            stage() === 'nominations'
-              ? 'Cerrado. Se está contando.'
-              : 'Ya cerró. Esto fue lo que nominaste.'
+            view.step.kind === 'person'
+              ? 'Todavía no has nominado a nadie aquí.'
+              : 'Todavía no has escogido un clip aquí.'
           }}
-        </p>
-      </header>
-      <ul class="max-w-3xl divide-y-2 divide-spot">
-        @for (step of steps; track step.category_id) {
-          <li class="py-4">
-            <h2 class="font-sans text-xl leading-tight font-bold wrap-anywhere">
-              {{ step.title }}
-            </h2>
-            <p class="wrap-anywhere">
-              {{ isDone(step) ? names(step) : 'Sin nominar' }}
-            </p>
-          </li>
+          Puedes escoger hasta {{ view.left }}.
         }
-      </ul>
-    } @else {
-      <div class="flex flex-col gap-2">
-        <p>
-          <strong class="text-lg">
-            @if (store.done() === steps.length) {
-              Ya nominaste en todas.
-            } @else {
-              Llevas {{ store.done() }} de {{ steps.length }}.
-            }
-          </strong>
-          Puedes cambiar lo que quieras. Cierra en {{ left() }}.
+      </p>
+      @for (name of view.step.gone_names; track $index) {
+        <p class="font-semibold text-alarm wrap-anywhere">
+          @if (view.step.kind === 'person') {
+            Un admin sacó a {{ name }} de la lista, así que ya no cuenta.
+          } @else {
+            Un admin rechazó «{{ name }}», así que ya no cuenta.
+          }
         </p>
-        <app-milk-bar [part]="store.done() / steps.length" />
-      </div>
+      }
+    }
+  </div>
 
-      @if (view(); as view) {
-        <div class="grid gap-x-14 gap-y-14 lg:grid-cols-[minmax(0,1fr)_21rem]">
-          <section class="flex min-w-0 flex-col gap-6">
-            <header class="flex flex-col gap-3">
-              <h1 class="text-[clamp(2.4rem,11.5vw,3.5rem)] wrap-anywhere md:text-6xl">
-                {{ view.step.title }}
-              </h1>
-              @if (view.step.description; as description) {
-                <p class="max-w-[56ch] text-lg wrap-anywhere">{{ description }}</p>
-              }
-              <p class="min-h-7 text-lg font-semibold wrap-anywhere" role="status">
-                @if (isDone(view.step)) {
-                  Nominaste {{ view.step.kind === 'person' ? 'a ' : '' }}{{ names(view.step) }}.
-                  @if (view.left > 1) {
-                    Te caben {{ view.left }} más.
-                  } @else if (view.left === 1) {
-                    Te cabe 1 más.
-                  } @else {
-                    Son {{ view.step.chosen_ids.length }}, el tope: para cambiar, quita uno.
-                  }
-                } @else {
-                  {{
-                    view.step.kind === 'person'
-                      ? 'Todavía no has nominado a nadie aquí.'
-                      : 'Todavía no has escogido un clip aquí.'
-                  }}
-                  Puedes escoger hasta {{ view.left }}.
-                }
-              </p>
-              @for (name of view.step.gone_names; track $index) {
-                <p class="font-semibold text-alarm wrap-anywhere">
-                  @if (view.step.kind === 'person') {
-                    Un admin sacó a {{ name }} de la lista, así que ya no cuenta.
-                  } @else {
-                    Un admin rechazó «{{ name }}», así que ya no cuenta.
-                  }
-                </p>
-              }
-            </header>
-
-            <!-- One picker per category: what was typed in one does not follow you to the next. -->
-            @for (step of [view.step]; track step.category_id) {
-              @if (step.kind === 'person') {
-                <app-person-picker [step]="step" [rules]="view.rules" />
-              } @else {
-                <app-clip-picker [step]="step" [rules]="view.rules" />
-              }
-            }
-
-            <nav class="mt-4 flex flex-wrap gap-3" aria-label="Moverse entre categorías">
-              @if (view.previous; as previous) {
-                <a
-                  class="btn btn-outline"
-                  routerLink="/nominar"
-                  [queryParams]="{ categoria: previous.category_id }"
-                  >Anterior</a
-                >
-              }
-              @if (view.next; as next) {
-                <a
-                  class="btn grow sm:grow-0"
-                  routerLink="/nominar"
-                  [queryParams]="{ categoria: next.category_id }"
-                  >Siguiente</a
-                >
-              } @else if (view.skipped; as skipped) {
-                <a
-                  class="btn grow sm:grow-0"
-                  routerLink="/nominar"
-                  [queryParams]="{ categoria: skipped.category_id }"
-                  >Te falta {{ skipped.title }}</a
-                >
-              } @else if (view.finished) {
-                <a class="btn grow sm:grow-0" routerLink="/">Listo, a la portada</a>
-              }
-            </nav>
-          </section>
-
-          <aside class="on-spot panel self-start">
-            <h2 class="mb-3 text-3xl">Todas</h2>
-            <ol>
-              @for (step of steps; track step.category_id) {
-                <li>
-                  <a
-                    class="flex min-h-12 flex-col justify-center rounded-lg py-1.5"
-                    routerLink="/nominar"
-                    [queryParams]="{ categoria: step.category_id }"
-                    [attr.aria-current]="step === view.step ? 'page' : null"
-                    [class.text-snout]="step === view.step"
-                  >
-                    <span class="leading-tight font-bold wrap-anywhere">{{ step.title }}</span>
-                    <span class="text-milk wrap-anywhere">{{
-                      isDone(step) ? names(step) : 'Te falta'
-                    }}</span>
-                  </a>
-                </li>
-              }
-            </ol>
-          </aside>
-        </div>
+  @if (view(); as view) {
+    <!-- One picker per category: what was typed in one does not follow you to the next. -->
+    @for (step of [view.step]; track step.category_id) {
+      @if (step.kind === 'person') {
+        <app-person-picker [step]="step" [rules]="view.rules" />
+      } @else {
+        <app-clip-picker [step]="step" [rules]="view.rules" />
       }
     }
   }
-</div>
+</app-step-page>

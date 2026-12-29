@@ -63,12 +63,6 @@ import { LoadState } from './load-state';
         } @else if (categories.value().length) {
           <section class="flex max-w-md flex-col gap-4">
             <h2 class="text-3xl">Siguiente etapa</h2>
-            @if (!next.action) {
-              <p class="font-semibold">
-                Ojo: la votación todavía no está hecha en la web. Si pasas ahora, el grupo se queda
-                esperando.
-              </p>
-            }
             <app-date-field [label]="'Cierre de ' + next.title" [(value)]="closesAt" />
             <app-confirm-button
               [label]="'Pasar a ' + next.title"

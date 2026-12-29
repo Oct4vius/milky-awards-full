@@ -6,7 +6,7 @@ import { ClipPlayer } from '../../shared/clip-player';
 import { Notice } from '../../shared/notice';
 import { ClipForm } from './clip-form';
 import { isFull, NominateStore } from './nominate-store';
-import { syncChoices } from './sync-choices';
+import { syncChoices } from '../../shared/sync-choices';
 
 /** Chooses clips of a category, or sends more. */
 @Component({
@@ -129,7 +129,7 @@ export class ClipPicker {
     const { checked } = event.target as HTMLInputElement;
     await this.store.setClip(this.step().category_id, clip, checked);
     syncChoices(group, this.step().chosen_ids);
-    if (this.store.failure()) this.clips.reload(); // it may be gone
+    if (this.store.choices.failure()) this.clips.reload(); // it may be gone
   }
 
   protected close(): void {

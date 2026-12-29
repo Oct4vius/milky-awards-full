@@ -3,18 +3,20 @@ import { AppError } from '../app-error';
 import { AuthGateway } from '../auth-gateway';
 import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
 import { ClipAdmin, ClipReader, ClipSubmitter } from '../clips';
-import { EditionReader, NominationCloser, StageAdmin } from '../editions';
+import { EditionReader, NominationCloser, StageAdmin, VotingCloser } from '../editions';
 import { MemberAdmin, MembershipClaimer } from '../members';
 import { Edition, Member } from '../models';
 import { NominationReader, Nominator, ProgressReader } from '../nominations';
 import { PersonReader } from '../people';
 import { StageVideoReader } from '../stage-videos';
+import { BallotReader, Voter } from '../votes';
 import { FakeAuthGateway } from './fake-auth';
 import { FakeCategories } from './fake-categories';
-import { FakeEditions, FakeNominationCloser } from './fake-editions';
+import { FakeEditions, FakeNominationCloser, FakeVotingCloser } from './fake-editions';
 import { FakeMemberAdmin, FakeMembershipClaimer } from './fake-members';
 import { FakeNominations } from './fake-nominations';
 import { FakeStageVideos } from './fake-stage-videos';
+import { FakeVotes } from './fake-votes';
 
 export interface FakeDataOptions {
   signedIn?: boolean;
@@ -26,6 +28,8 @@ export interface FakeDataOptions {
   members?: FakeMemberAdmin;
   nominations?: FakeNominations;
   closer?: FakeNominationCloser;
+  votes?: FakeVotes;
+  votingCloser?: FakeVotingCloser;
 }
 
 /** Everything `data/` offers, in memory. By default: Fulano, signed in, in the first stage. */
@@ -33,6 +37,7 @@ export function provideFakeData(options: FakeDataOptions = {}): Provider[] {
   const editions = options.editions ?? new FakeEditions(options.edition);
   const categories = options.categories ?? new FakeCategories();
   const nominations = options.nominations ?? new FakeNominations();
+  const votes = options.votes ?? new FakeVotes();
   return [
     { provide: AuthGateway, useValue: new FakeAuthGateway(options.signedIn) },
     { provide: MembershipClaimer, useValue: new FakeMembershipClaimer(options.member) },
@@ -50,6 +55,9 @@ export function provideFakeData(options: FakeDataOptions = {}): Provider[] {
     { provide: ClipSubmitter, useValue: nominations },
     { provide: ClipAdmin, useValue: nominations },
     { provide: NominationCloser, useValue: options.closer ?? new FakeNominationCloser(editions) },
+    { provide: BallotReader, useValue: votes },
+    { provide: Voter, useValue: votes },
+    { provide: VotingCloser, useValue: options.votingCloser ?? new FakeVotingCloser(editions) },
     { provide: StageVideoReader, useValue: new FakeStageVideos() },
   ];
 }

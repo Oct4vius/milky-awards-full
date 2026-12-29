@@ -6,7 +6,7 @@ import { Avatar } from '../../shared/avatar';
 import { ConfirmButton } from '../../shared/confirm-button';
 import { Notice } from '../../shared/notice';
 import { isFull, NominateStore } from './nominate-store';
-import { syncChoices } from './sync-choices';
+import { syncChoices } from '../../shared/sync-choices';
 
 /** How a name is searched: without accents, capitals or extra spaces. */
 function fold(name: string): string {
