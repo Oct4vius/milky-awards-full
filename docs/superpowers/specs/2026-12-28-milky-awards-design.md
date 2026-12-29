@@ -137,8 +137,8 @@ Nominar y votar van categoría por categoría. Cada elección se guarda al momen
 | Gala | 3, la fiesta en VRChat | del 52 al 60 |
 
 - **Portada:** dentro de la mancha, detrás del vaso, se repite sin sonido el trozo de la etapa actual. Sobre él va siempre un velo negro del 60 %: con ese velo el texto cumple AA incluso sobre un video blanco. Si no hay video o no carga, queda la mancha negra. Con "reducir movimiento", se ve un fotograma fijo.
-- **Gala:** los videos enteros, con sonido, desde YouTube y sin nada encima, porque sus normas no lo permiten. El momento exacto se decide con los bocetos.
-- **Dónde están:** los trozos, en un espacio privado de Supabase que solo leen los miembros. Ni los videos ni los enlaces de YouTube van al repositorio, que es público: en ellos se leen nombres. Los enlaces se guardarán en la base de datos con el plan de la gala.
+- **Gala:** los videos enteros, con sonido, desde YouTube y sin nada encima, porque sus normas no lo permiten. El de Gala abre la noche y los otros tres son pausas repartidas entre los premios. Se pueden saltar.
+- **Dónde están:** los trozos, en un espacio privado de Supabase que solo leen los miembros. Ni los videos ni los enlaces de YouTube van al repositorio, que es público: en ellos se leen nombres. Los enlaces se guardan en la base de datos, y solo los leen los admins.
 - **El vaso:** **[Tú]** la leche se mueve como un líquido y responde al ratón y al dedo. Con "reducir movimiento", está quieta.
 
 ## La gala
@@ -165,8 +165,9 @@ cierre: todos los ganadores
 ```
 
 - **Control:** flecha derecha o espacio avanza, flecha izquierda vuelve atrás, `M` silencia y `F` pone pantalla completa. Una pulsación durante una animación la completa; no salta al paso siguiente.
-- **Orden:** el admin ordena las categorías antes de empezar.
-- **Empate final:** ganan los dos y se muestran juntos.
+- **Orden:** el admin ordena las categorías antes de empezar. Al empezar, el orden queda fijo.
+- **Sin adelantarse:** solo se revela el premio que toca, y no se pasa al siguiente sin revelarlo. Un admin podría empezar la gala a escondidas, pero queda la hora de cada revelación a la vista de todos los admins.
+- **Empate final:** ganan todos los empatados y se muestran juntos.
 - **Categoría sin votos:** se anuncia como desierta.
 - **Recarga:** se guarda la posición. Al volver, sigue en el mismo paso, y un ganador ya revelado sale igual.
 - **Antes de empezar:** la pantalla comprueba sonido, conexión y clips. Los de la siguiente categoría se cargan por adelantado.
@@ -176,7 +177,20 @@ cierre: todos los ganadores
 - **Imagen:** letras grandes, contraste alto y sin detalles finos, porque Discord comprime.
 - **Spoilers:** los demás no ven los ganadores en su web hasta que la gala termina, porque la transmisión va con retraso.
 
-La apariencia se decide con bocetos antes de programar la gala. Punto de partida: manchas de vaca que se transforman entre escenas y un vaso de leche que se llena durante el redoble.
+### Apariencia
+
+**[Tú]** Elegida con bocetos el 29 de diciembre de 2026. Las escenas **se turnan**:
+
+| Premio | Escena | Suspenso | Ganador |
+|---|---|---|---|
+| 1, 3, 5... | **Vasos** | La foto de cada nominado flota en su vaso y la leche sube y baja | Su vaso se desborda e inunda la pantalla |
+| 2, 4, 6... | **Nevera** | Cartones de leche con "Se busca", que tiemblan mientras falla la luz | Apagón, vuelve la luz y cae el sello "¡Apareció!" |
+| El último | **Nevera desbordada** | Como la nevera | "¡Apareció!", y su cartón se vira e inunda la pantalla. Nadie lo ha visto antes en toda la noche |
+
+- El movimiento de la leche en el redoble es teatro: no dice nada de los votos.
+- **De momento:** cada clip se ve primero en grande y luego ocupa su vaso o su cartón.
+- **Desierta:** "Se secó la leche" en los vasos y "No apareció nadie" en la nevera.
+- **Sonido:** **[Tú]** música de suspenso, redoble y efectos. Los genera la propia web, sin archivos ni canciones de nadie. En el apagón hay silencio total. Las canciones se paran mientras suena un clip o un video.
 
 ## Clips
 
@@ -218,8 +232,9 @@ Navegador (Angular) ── lecturas, filtradas por RLS ──► Supabase
 | `nominations` | Quién nomina a qué persona o clip | Hasta 4 por categoría y persona, sin repetir candidato |
 | `finalists` | Persona o clip que pasa | Única por categoría |
 | `votes` | Voto final | Única por categoría y persona; el finalista debe ser de esa categoría |
-| `gala_state` | Categoría y paso actuales | Una por edición |
-| `winners` | Ganadores revelados | Se escribe solo al revelar |
+| `gala_state` | Premio y paso actuales | Una por edición |
+| `winners` | Ganadores revelados, uno por empatado | Se escribe solo al revelar |
+| `gala_videos` | Enlaces de los videos del grupo | Uno por etapa |
 
 ### Secreto y permisos
 
