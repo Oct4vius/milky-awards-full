@@ -1,3 +1,102 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@fontsource/bagel-fat-one/latin-400.css';
+@import '@fontsource-variable/familjen-grotesk/wght.css';
+
+@theme {
+  --color-*: initial;
+  --color-hide: #ebe4d6; /* the cow's light side: page background */
+  --color-milk: #fffdf7; /* milk: surfaces and text on black */
+  --color-spot: #000; /* the cow's dark side */
+  --color-faint: #59544a; /* secondary text on hide or milk, AA */
+  --color-snout: #ff9fb6; /* only for "now" and "yours" */
+  --color-alarm: #a30f2d; /* errors, AA on hide and milk */
+
+  --font-sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bagel Fat One', 'Familjen Grotesk Variable', system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-hide);
+    color: var(--color-spot);
+    font-family: var(--font-sans);
+    font-size: 106.25%;
+    line-height: 1.5;
+    accent-color: var(--color-spot);
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Takes the color of the text, so it is visible on both sides of the cow. */
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 1.6rem 1.3rem 1.7rem 1.2rem;
+    background: var(--color-spot);
+    padding: 0.6rem 1.5rem;
+    color: var(--color-milk);
+    font-weight: 650;
+    text-align: center;
+    transition: transform 140ms var(--ease-out);
+
+    &:focus-visible {
+      outline-color: var(--color-spot);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+    }
+  }
+
+  .link {
+    border-radius: 0.25rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-property: opacity, color, background-color !important;
+  }
+}

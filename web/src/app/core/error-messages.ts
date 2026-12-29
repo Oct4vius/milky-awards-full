@@ -1,0 +1,48 @@
+import { AppError } from '../data/app-error';
+
+const GENERIC = 'Algo salió mal y no se guardó. Prueba otra vez.';
+
+/** Every error text in the app. Each one says what happened and, if it can be fixed, how. */
+const MESSAGES = new Map<string, string>([
+  // Connection and account
+  ['network', 'No hay conexión. Revisa tu internet y prueba otra vez.'],
+  ['session_expired', 'Tu sesión se venció. Sal y vuelve a entrar.'],
+  ['sign_in_failed', 'Discord no te dejó pasar. Dale otra vez y acepta el permiso.'],
+  ['not_invited', 'Tú no estás en la lista, mi loco. Pídele a un admin que te anote.'],
+  ['not_a_member', 'Ya tú no estás en la lista. Habla con un admin.'],
+  ['not_admin', 'Eso es cosa de admins.'],
+
+  // Stages
+  ['no_edition', 'Todavía no hay premios en marcha.'],
+  ['wrong_stage', 'Esa etapa no es la de ahora. Recarga la página.'],
+  ['stage_closed', 'Ya eso cerró, mi loco. Se acabó el tiempo de esta etapa.'],
+  ['stage_still_open', 'Todavía hay tiempo corriendo. Cierra la etapa antes de pasar a la otra.'],
+  ['deadline_in_past', 'Esa fecha ya pasó. Pon una que esté por venir.'],
+  ['edition_in_progress', 'Ya hay unos premios en marcha. Termínalos antes de empezar otros.'],
+  ['year_taken', 'Ese año ya tuvo sus premios.'],
+
+  // Categories
+  ['duplicate_title', 'Esa vaina ya existe, di otra.'],
+  ['already_rejected', 'Mentira, ete no va no. Esa ya la rechazaron.'],
+  ['invalid_title', 'El título va de 3 a 80 letras.'],
+  ['invalid_description', 'Te pasaste escribiendo. La descripción llega a 300 letras.'],
+  ['not_supportable', 'Esa categoría no se puede apoyar. Recarga para ver cómo quedó.'],
+  ['category_not_found', 'Esa categoría ya no existe. Recarga la página.'],
+  ['kind_required', 'Falta decir si es de persona o de momento.'],
+  ['too_many_required', 'Ya las obligatorias llenaron todos los puestos.'],
+  ['pending_suggestions', 'Quedan sugerencias sin revisar. Apruébalas o recházalas primero.'],
+  ['tiebreak_required', 'Hay un empate. Elige cuáles pasan.'],
+  ['invalid_tiebreak', 'Ese desempate no cuadra. Elige solo entre las empatadas.'],
+  ['no_categories', 'No hay ni una categoría aprobada. Así no se puede seguir.'],
+
+  // Guest list
+  ['invalid_name', 'Ese nombre no sirve. Ponle uno de 1 a 60 letras.'],
+  ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
+  ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
+  ['last_admin', 'No nos podemos quedar sin admins. Nombra otro primero.'],
+  ['member_not_found', 'Esa persona ya no está en la lista. Recarga la página.'],
+]);
+
+export function errorMessage(error: unknown): string {
+  return (error instanceof AppError && MESSAGES.get(error.code)) || GENERIC;
+}
