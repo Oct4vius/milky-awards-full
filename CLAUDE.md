@@ -38,6 +38,7 @@ Desde la raíz. La primera vez: `npm ci` y `npm --prefix web ci`.
 - `npm run web:test`, `npm run web:build`: Vitest y compilación
 - `npm run db:start`, `npm run db:stop`: Supabase local, solo el de este proyecto
 - `npm run db:reset`: rehace la base local con migraciones y `seed.sql`
+- `npm run db:nominations`: pasa esos datos locales a la etapa de Nominados; una vez, tras `db:reset`
 - `npm run videos:local`: sube los videos de la portada a la base local; repetir tras `db:reset`. No van al repo
 - `npm run db:test`: pgTAP
 - `npm run db:types`: regenera `database.types.ts`; hacerlo tras cada migración
