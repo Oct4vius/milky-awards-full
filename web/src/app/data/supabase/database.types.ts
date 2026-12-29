@@ -12,6 +12,7 @@ export type Database = {
           kind: Database['public']['Enums']['category_kind'] | null;
           origin: Database['public']['Enums']['category_origin'];
           position: number | null;
+          revealed_at: string | null;
           status: Database['public']['Enums']['category_status'];
           suggested_by: string | null;
           title: string;
@@ -26,6 +27,7 @@ export type Database = {
           kind?: Database['public']['Enums']['category_kind'] | null;
           origin: Database['public']['Enums']['category_origin'];
           position?: number | null;
+          revealed_at?: string | null;
           status: Database['public']['Enums']['category_status'];
           suggested_by?: string | null;
           title: string;
@@ -39,6 +41,7 @@ export type Database = {
           kind?: Database['public']['Enums']['category_kind'] | null;
           origin?: Database['public']['Enums']['category_origin'];
           position?: number | null;
+          revealed_at?: string | null;
           status?: Database['public']['Enums']['category_status'];
           suggested_by?: string | null;
           title?: string;
@@ -256,6 +259,52 @@ export type Database = {
           },
         ];
       };
+      gala_state: {
+        Row: {
+          award: number;
+          edition_id: string;
+          started_at: string;
+          step: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          award?: number;
+          edition_id: string;
+          started_at?: string;
+          step?: number;
+        };
+        Update: {
+          award?: number;
+          edition_id?: string;
+          started_at?: string;
+          step?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gala_state_edition_id_fkey';
+            columns: ['edition_id'];
+            isOneToOne: true;
+            referencedRelation: 'editions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      gala_videos: {
+        Row: {
+          stage: Database['public']['Enums']['edition_stage'];
+          youtube_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          stage: Database['public']['Enums']['edition_stage'];
+          youtube_id: string;
+        };
+        Update: {
+          stage?: Database['public']['Enums']['edition_stage'];
+          youtube_id?: string;
+        };
+        Relationships: [];
+      };
       members: {
         Row: {
           active: boolean;
@@ -394,6 +443,37 @@ export type Database = {
           },
         ];
       };
+      winners: {
+        Row: {
+          category_id: string;
+          finalist_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          finalist_id: string;
+        };
+        Update: {
+          category_id?: string;
+          finalist_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'winners_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'winners_finalist_id_category_id_fkey';
+            columns: ['finalist_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'finalists';
+            referencedColumns: ['id', 'category_id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -424,6 +504,39 @@ export type Database = {
       admin_delete_category: { Args: { p_category: string }; Returns: undefined };
       admin_delete_edition: { Args: { p_edition: string }; Returns: undefined };
       admin_drop_category: { Args: { p_category: string }; Returns: undefined };
+      admin_finish_gala: { Args: Record<PropertyKey, never>; Returns: undefined };
+      admin_gala: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category_id: string;
+          description: string;
+          kind: Database['public']['Enums']['category_kind'];
+          revealed_at: string;
+          title: string;
+          winner_ids: string[];
+        }[];
+      };
+      admin_gala_state: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          award: number;
+          started_at: string;
+          step: number;
+        }[];
+      };
+      admin_gala_videos: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          stage: Database['public']['Enums']['edition_stage'];
+          youtube_id: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'gala_videos';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_list_clips: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -466,6 +579,7 @@ export type Database = {
           title: string;
         }[];
       };
+      admin_order_awards: { Args: { p_categories: string[] }; Returns: undefined };
       admin_preview_cut: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -487,6 +601,7 @@ export type Database = {
         Returns: undefined;
       };
       admin_review_clip: { Args: { p_approve: boolean; p_clip: string }; Returns: undefined };
+      admin_save_gala_step: { Args: { p_award: number; p_step: number }; Returns: undefined };
       admin_save_member: {
         Args: {
           p_discord_username: string;
@@ -498,6 +613,7 @@ export type Database = {
       };
       admin_set_deadline: { Args: { p_closes_at: string }; Returns: undefined };
       admin_set_member_active: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
+      admin_start_gala: { Args: Record<PropertyKey, never>; Returns: undefined };
       admin_voting_status: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -596,6 +712,19 @@ export type Database = {
           title: string;
         }[];
       };
+      list_winners: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_url: string;
+          category_id: string;
+          kind: Database['public']['Enums']['category_kind'];
+          name: string;
+          path: string;
+          title: string;
+          year: number;
+          youtube_id: string;
+        }[];
+      };
       my_progress: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -623,6 +752,7 @@ export type Database = {
       };
       prepare_clip_upload: { Args: { p_category: string }; Returns: string };
       remove_nomination: { Args: { p_candidate: string; p_category: string }; Returns: undefined };
+      reveal_winner: { Args: { p_category: string }; Returns: string[] };
       set_category_support: { Args: { p_category: string; p_supported: boolean }; Returns: number };
       submit_clip: {
         Args: {
