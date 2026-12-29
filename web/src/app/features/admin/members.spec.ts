@@ -55,16 +55,29 @@ describe('Members', () => {
     expect(page.querySelector('input')?.value).toBe('Otra');
   });
 
-  it('edits in place, warning that a new username locks out the old account', async () => {
-    const members = new FakeMemberAdmin([boss(), aMember()]);
+  it('corrects the username of someone who has never signed in', async () => {
+    const pending = aMember({ discord_id: null, user_id: null });
+    const members = new FakeMemberAdmin([boss(), pending]);
     const { row, press, fill, has } = await renderScreen(Members, { members });
     await press('Editar', row('Fulano'));
-    expect(has('la cuenta anterior ya no podrá entrar')).toBe(false);
     await fill('Usuario de Discord', 'fulanito', row('Fulano'));
-    expect(has('la cuenta anterior ya no podrá entrar')).toBe(true);
     await press('Guardar', row('Fulano'));
     expect(has('@fulanito', row('Fulano'))).toBe(true);
     expect(has('Guardar')).toBe(false);
+  });
+
+  it('keeps the account of someone who has, and says what to do if they lost it', async () => {
+    const members = new FakeMemberAdmin([boss(), aMember()]);
+    const { row, press, fill, has } = await renderScreen(Members, { members });
+    await press('Editar', row('Fulano'));
+    expect(has('Usuario de Discord', row('Fulano'))).toBe(false);
+    expect(has('Si perdió esa cuenta', row('Fulano'))).toBe(true);
+    await fill('Nombre', 'Fulanito', row('Fulano'));
+    await press('Guardar', row('Fulano'));
+    expect(members.members[1]).toMatchObject({
+      display_name: 'Fulanito',
+      discord_username: 'fulano',
+    });
   });
 
   it('removes someone after confirming, and lets them back in', async () => {

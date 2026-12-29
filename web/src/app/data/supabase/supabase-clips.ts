@@ -31,10 +31,10 @@ export class SupabaseClips implements ClipReader, ClipSubmitter, ClipAdmin {
     { file, seconds }: VideoFile,
     progress: (part: number) => void,
   ): Promise<void> {
+    await this.deleteUnused(); // they count towards the limit
     const path = await unwrap(this.supabase.rpc('prepare_clip_upload', { p_category: category }));
     await this.uploader.upload(path, file, progress);
     await this.submit(category, title, { path, seconds });
-    void this.deleteUnused();
   }
 
   async submitLink(category: string, title: string, url: string): Promise<void> {
@@ -73,7 +73,7 @@ export class SupabaseClips implements ClipReader, ClipSubmitter, ClipAdmin {
     );
   }
 
-  /** Frees the space of this member's replaced clips. Nobody waits for it, nor needs to know. */
+  /** Frees the space of this member's files that no clip uses. If it fails, nobody needs to know. */
   private async deleteUnused(): Promise<void> {
     const { data } = await this.supabase.rpc('my_unused_uploads');
     if (data?.length) await this.files.remove(data);

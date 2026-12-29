@@ -3,6 +3,40 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      added_people: {
+        Row: {
+          edition_id: string;
+          member_id: string;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          edition_id: string;
+          member_id: string;
+          total: number;
+        };
+        Update: {
+          edition_id?: string;
+          member_id?: string;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'added_people_edition_id_fkey';
+            columns: ['edition_id'];
+            isOneToOne: false;
+            referencedRelation: 'editions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'added_people_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       categories: {
         Row: {
           created_at: string;
@@ -140,6 +174,7 @@ export type Database = {
           author_id: string;
           category_id: string;
           created_at: string;
+          file_version: string | null;
           id: string;
           path: string | null;
           status: Database['public']['Enums']['clip_status'];
@@ -151,6 +186,7 @@ export type Database = {
           author_id: string;
           category_id: string;
           created_at?: string;
+          file_version?: string | null;
           id?: string;
           path?: string | null;
           status?: Database['public']['Enums']['clip_status'];
@@ -161,6 +197,7 @@ export type Database = {
           author_id?: string;
           category_id?: string;
           created_at?: string;
+          file_version?: string | null;
           id?: string;
           path?: string | null;
           status?: Database['public']['Enums']['clip_status'];

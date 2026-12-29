@@ -54,6 +54,10 @@ const MESSAGES = new Map<string, string>([
   ['clip_missing', 'El video no llegó completo. Mándalo otra vez.'],
   ['too_many_nominations', 'Ya escogiste todos los que se puede aquí. Quita uno primero.'],
   ['too_many_clips', 'Ya mandaste todos los clips que se puede aquí.'],
+  [
+    'too_many_files',
+    'Ya subiste todos los videos que te tocan. Sube los próximos a YouTube y pega el enlace.',
+  ],
   ['clip_not_found', 'Ese clip ya no se puede elegir. Elige otro.'],
   ['pending_clips', 'Quedan clips sin revisar. Apruébalos o recházalos primero.'],
   [
@@ -79,7 +83,15 @@ const MESSAGES = new Map<string, string>([
   ['username_required', 'Un admin tiene que poder entrar. Ponle su usuario de Discord.'],
   ['person_exists', 'Ya esa persona está en la lista. Búscala por su nombre.'],
   ['person_removed', 'A esa persona la sacó un admin. Pregúntale antes de añadirla.'],
+  [
+    'too_many_new_people',
+    'Ya añadiste mucha gente nueva. Pídele a un admin que añada a los demás.',
+  ],
   ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
+  [
+    'username_locked',
+    'Esa persona ya entró con su cuenta y no se le puede cambiar. Si la perdió, sácala e invítala otra vez.',
+  ],
   [
     'owner_protected',
     'A quien manda en los premios no lo toca nadie. Solo puede cambiarse el nombre.',

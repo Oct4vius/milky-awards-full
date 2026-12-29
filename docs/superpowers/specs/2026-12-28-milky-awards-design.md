@@ -52,9 +52,12 @@ Una edición por año. Siempre está en una de estas etapas:
 - **[Tú]** Cada persona nomina **hasta 4** por categoría, tantos como pasan a la votación, y puede cambiarlos hasta el cierre. Con uno ya cuenta como hecha. El voto único es para la etapa siguiente.
 - **De persona:** **[Tú]** elige a alguien de la lista de invitados, nunca a sí misma. Si falta alguien, **cualquiera** escribe su nombre y lo nomina al momento; desde ahí sale para todos.
 - Una persona añadida así no puede entrar en la web mientras un admin no le ponga su usuario de Discord. No se repiten nombres iguales, y los admins pueden corregirla o sacarla. No se guarda quién la añadió, porque eso diría quién la nominó.
+- Cada persona puede añadir hasta 10 nombres por edición. Los demás los añade un admin.
 - Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió lo ve y le queda ese hueco libre.
 - **De momento:** añade un clip o apoya uno ya aprobado. **[Tú]** Cada persona puede mandar varios. Los que manda quedan nominados mientras le quepan más. **[Tú]** Hasta que un admin lo aprueba, un clip no sale entre los candidatos: quien lo mandó solo ve que está esperando.
 - Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, aunque ya estuviera aprobado, sus nominaciones dejan de contar y quienes lo eligieron lo ven y les queda ese hueco libre. Rechazar no se deshace.
+- Lo que se aprueba es lo que se ve: si alguien cambia el archivo de un clip después de mandarlo, ese clip deja de verse para todos.
+- Cada persona puede tener guardados hasta 10 videos subidos por edición, porque el espacio es de todos (1 GB). Los enlaces de YouTube no cuentan.
 - No se muestran recuentos ni quién nominó a quién, tampoco a los admins. Haber mandado un clip no dice a quién se nominó al final: se puede cambiar.
 - Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
 - Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla. Antes de pasar a votación solo ve si cada categoría tiene suficientes, no quién va ganando.
@@ -63,6 +66,7 @@ Una edición por año. Siempre está en una de estas etapas:
 
 - Un voto por persona y categoría, modificable hasta el cierre. Nadie se vota a sí mismo; votar por un clip propio sí se puede.
 - Cada uno ve solo sus votos y cuántas categorías le faltan. Los admins ven cuánta gente ha terminado, no quiénes ni qué han votado.
+- Quien ya entró alguna vez cuenta en ese total aunque un admin lo saque, igual que cuentan sus votos. Si no, sacando gente un momento se sabría quién terminó.
 - Los finalistas salen por orden alfabético: otro orden diría quién llegó con más nominaciones.
 - Si un admin saca a un finalista a mitad de votación, sigue compitiendo, para no anular votos ya dados.
 - Los empates y las categorías sin votos no frenan el paso a la gala: se resuelven allí.
@@ -75,6 +79,7 @@ Ver [La gala](#la-gala). Al terminar, los ganadores se publican para todos en el
 
 - **[Tú]** Con Discord. Pide usuario, foto y email, que son los permisos que Supabase solicita siempre. Discord no exige revisar la aplicación para esto.
 - Los admins llevan la **lista de invitados**: nombre visible y usuario de Discord. Esa lista es también la de personas nominables, así que se puede nominar a quien nunca haya entrado.
+- Cuando alguien entra por primera vez, su lugar en la lista queda atado a su cuenta de Discord y ningún admin puede pasarlo a otra: así nadie puede ver ni cambiar votos ajenos. Si se cambia el usuario en Discord, la lista se actualiza sola. Si pierde la cuenta, se le saca y se le invita de nuevo, sin sus votos anteriores.
 - En la primera entrada, la cuenta queda unida al invitado por el **identificador** de Discord. Si luego cambia de usuario, sigue funcionando.
 - Quien no esté en la lista puede identificarse, pero solo ve un mensaje de que pida acceso.
 - La foto se actualiza cada vez que la persona entra. El nombre visible lo ponen los admins. Sin foto, se usa una mancha de vaca con sus iniciales.

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, inject, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, submit } from '@angular/forms/signals';
 import { Action } from '../../core/action';
 import { MemberAdmin } from '../../data/members';
@@ -23,25 +23,30 @@ let count = 0;
         />
       </div>
       @if (!member()?.is_owner) {
-        <div>
-          <label class="mb-1 block font-semibold" [for]="id + '-username'"
-            >Usuario de Discord</label
-          >
-          <input
-            class="field"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            [id]="id + '-username'"
-            [attr.aria-describedby]="id + '-username-hint'"
-            [formField]="fields.discordUsername"
-          />
-          <p class="mt-1" [id]="id + '-username-hint'">
-            Déjalo vacío si solo se va a nominar: no podrá entrar en la web.
+        @if (member()?.discord_id) {
+          <p>
+            Ya entró en la web, así que su usuario de Discord no se toca: si se lo cambia allá, aquí
+            se actualiza solo. Si perdió esa cuenta, saca a esta persona e invítala otra vez con la
+            nueva.
           </p>
-        </div>
-        @if (locksOut()) {
-          <p class="font-semibold">Si lo cambias, la cuenta anterior ya no podrá entrar.</p>
+        } @else {
+          <div>
+            <label class="mb-1 block font-semibold" [for]="id + '-username'"
+              >Usuario de Discord</label
+            >
+            <input
+              class="field"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              [id]="id + '-username'"
+              [attr.aria-describedby]="id + '-username-hint'"
+              [formField]="fields.discordUsername"
+            />
+            <p class="mt-1" [id]="id + '-username-hint'">
+              Déjalo vacío si solo se va a nominar: no podrá entrar en la web.
+            </p>
+          </div>
         }
         <label class="flex min-h-11 items-center gap-2">
           <input class="size-5" type="checkbox" [formField]="fields.isAdmin" />
@@ -77,11 +82,6 @@ export class MemberForm {
     };
   });
   protected readonly fields = form(this.model);
-
-  protected readonly locksOut = computed(() => {
-    const member = this.member();
-    return !!member?.user_id && member.discord_username !== this.model().discordUsername.trim();
-  });
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();

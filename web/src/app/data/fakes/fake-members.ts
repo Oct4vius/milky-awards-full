@@ -81,6 +81,9 @@ export class FakeMemberAdmin extends MemberAdmin {
     if (member.is_owner && (!isAdmin || member.discord_username !== username)) {
       throw new AppError('owner_protected');
     }
+    if (member.discord_id && member.discord_username !== username) {
+      throw new AppError('username_locked');
+    }
     if (!isAdmin) this.assertAdminRemains(id);
     Object.assign(member, changes);
   }
