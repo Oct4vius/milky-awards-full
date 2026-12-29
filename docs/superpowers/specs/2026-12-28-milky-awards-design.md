@@ -111,6 +111,22 @@ Portada, en el móvil:
 
 Nominar y votar van categoría por categoría. Cada elección se guarda al momento, así que se puede salir y seguir después.
 
+## Los videos del grupo
+
+**[Tú]** Los cuatro videos de la primera versión se usan en dos sitios:
+
+| Etapa | Video | Trozo de la portada |
+|---|---|---|
+| Categorías | 1, Dead by Daylight | del segundo 10 al 18 |
+| Nominados | 2, los robots | del 41 al 49 |
+| Votación | 4, Lies of P | del 33 al 41 |
+| Gala | 3, la fiesta en VRChat | del 52 al 60 |
+
+- **Portada:** dentro de la mancha, detrás del vaso, se repite sin sonido el trozo de la etapa actual. Sobre él va siempre un velo negro del 60 %: con ese velo el texto cumple AA incluso sobre un video blanco. Si no hay video o no carga, queda la mancha negra. Con "reducir movimiento", se ve un fotograma fijo.
+- **Gala:** los videos enteros, con sonido, desde YouTube y sin nada encima, porque sus normas no lo permiten. El momento exacto se decide con los bocetos.
+- **Dónde están:** los trozos, en un espacio privado de Supabase que solo leen los miembros. Ni los videos ni los enlaces de YouTube van al repositorio, que es público: en ellos se leen nombres. Los enlaces se guardarán en la base de datos con el plan de la gala.
+- **El vaso:** **[Tú]** la leche se mueve como un líquido y responde al ratón y al dedo. Con "reducir movimiento", está quieta.
+
 ## La gala
 
 La presenta un admin compartiendo pantalla. Secuencia:

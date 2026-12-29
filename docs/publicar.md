@@ -30,6 +30,14 @@ npx supabase db push
 
 Después, en **Advisors → Security Advisor**, revisa los avisos.
 
+Los videos de la portada están en `supabase/stage-videos/`, que no se sube a GitHub: guarda una copia. Se mandan a Supabase una vez, y otra vez si cambias alguno:
+
+```bash
+npx supabase storage cp -r supabase/stage-videos ss:/// --linked --experimental --content-type video/mp4
+```
+
+Van en MP4, con el nombre de su etapa (`categories`, `nominations`, `voting`, `gala`) y 5 MB como máximo. Sin ellos, la portada sale con la mancha negra.
+
 ## 4. Primer admin
 
 La lista de invitados empieza vacía, así que nadie puede entrar. En el **SQL Editor** de Supabase, con tus datos:
@@ -54,6 +62,7 @@ El usuario de Discord va en minúsculas y sin `@`. A los demás los invitas desd
 - [ ] Entras con tu cuenta y ves **Admin** arriba.
 - [ ] Alguien sin invitación ve "Tú no estás en la lista".
 - [ ] Recargar la página en `/categorias` funciona.
+- [ ] En la portada se mueve el video detrás del vaso.
 - [ ] En **Admin → Etapa** abres los premios y sale la cuenta atrás en la portada.
 
 ## Después

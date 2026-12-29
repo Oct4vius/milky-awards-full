@@ -6,12 +6,14 @@ import { STAGES } from '../../core/stages';
 import { formatDate, timeLeft } from '../../core/time';
 import { MilkGlass } from '../../shared/milk-glass';
 import { Notice } from '../../shared/notice';
+import { StageVideo } from './stage-video';
 
 @Component({
   selector: 'app-home',
-  imports: [MilkGlass, Notice, RouterLink],
+  imports: [MilkGlass, Notice, RouterLink, StageVideo],
   host: { class: 'flex grow flex-col' },
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home {
   protected readonly store = inject(EditionStore);

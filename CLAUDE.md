@@ -38,6 +38,7 @@ Desde la raíz. La primera vez: `npm ci` y `npm --prefix web ci`.
 - `npm run web:test`, `npm run web:build`: Vitest y compilación
 - `npm run db:start`, `npm run db:stop`: Supabase local, solo el de este proyecto
 - `npm run db:reset`: rehace la base local con migraciones y `seed.sql`
+- `npm run videos:local`: sube los videos de la portada a la base local; repetir tras `db:reset`. No van al repo
 - `npm run db:test`: pgTAP
 - `npm run db:types`: regenera `database.types.ts`; hacerlo tras cada migración
 - `npm run e2e`: Playwright. Repone los datos locales de `seed.sql` antes de cada prueba
@@ -92,7 +93,7 @@ supabase/
 - La identidad de Discord se lee de `auth.identities`. `raw_user_meta_data` lo puede modificar el usuario.
 - Los votos, apoyos y nominaciones únicos se garantizan con restricciones de la base de datos.
 - En `web/` solo van la URL y la clave **publicable** de Supabase. La secreta no se usa en ningún sitio del repo.
-- Los `.env` no se suben ni se muestran. `.env.example` lleva solo los nombres. La lista real de invitados tampoco va al repo.
+- Los `.env` no se suben ni se muestran. `.env.example` lleva solo los nombres. La lista real de invitados, los videos del grupo y sus enlaces de YouTube tampoco van al repo.
 - `seed.sql` nunca se ejecuta en producción.
 
 ## Pruebas

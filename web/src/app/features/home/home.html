@@ -35,30 +35,13 @@
 
     <!-- One huge spot of the cow, with the glass on it. -->
     <section
-      class="relative grid items-center bg-spot px-5 pt-4 pb-12 text-milk md:py-16"
+      class="relative grid items-center px-5 pt-4 pb-12 text-milk md:py-16"
       aria-label="Camino a la gala"
     >
-      <svg
-        class="absolute inset-x-0 bottom-[calc(100%-1px)] h-10 w-full fill-spot md:hidden"
-        viewBox="0 0 360 40"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 40V18C30-4 74 2 104 18s58 18 92 2 60-26 96-8 46 10 68-2v30Z" />
-      </svg>
-      <svg
-        class="absolute inset-y-0 right-[calc(100%-1px)] hidden h-full w-20 fill-spot md:block"
-        viewBox="0 0 80 720"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M80 0H22C-6 50 4 112 34 160s30 96 8 152-54 92-26 156 44 78 28 142-22 74-6 110h42Z"
-        />
-      </svg>
+      <div class="spot"><app-stage-video [stage]="stage.id" /></div>
 
       <div
-        class="mx-auto flex w-full h-60 max-w-sm items-stretch gap-6 md:h-88 md:max-w-lg md:gap-10 lg:h-104"
+        class="relative mx-auto flex w-full h-60 max-w-sm items-stretch gap-6 md:h-88 md:max-w-lg md:gap-10 lg:h-104"
       >
         <app-milk-glass class="aspect-5/8 h-full shrink-0" [level]="stage.level" />
         <ol class="flex grow flex-col-reverse py-2">

@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Liquid } from './liquid';
+import { prefersReducedMotion } from './reduced-motion';
 
 /** The drawing is 200 wide and 320 high. */
 const RIM = 6;
@@ -52,7 +53,7 @@ export class MilkGlass {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly front = viewChild.required<ElementRef<SVGPathElement>>('front');
   private readonly back = viewChild.required<ElementRef<SVGPathElement>>('back');
-  private readonly still = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  private readonly still = prefersReducedMotion();
 
   private readonly liquid = new Liquid();
   private target = EMPTY;

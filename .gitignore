@@ -9,6 +9,8 @@ node_modules/
 .superpowers/
 
 supabase/.temp/
+# Clips del grupo: en ellos se leen nombres
+supabase/stage-videos/
 supabase/.branches/
 test-results/
 playwright-report/
