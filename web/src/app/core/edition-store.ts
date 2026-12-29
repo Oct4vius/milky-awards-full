@@ -37,6 +37,7 @@ export class EditionStore {
     this._error.set(null);
     try {
       this._edition.set(await this.reader.current());
+      this.clock.refresh(); // a stage closed a moment ago must not look open
       this._loaded.set(true);
     } catch (error) {
       this._error.set(error);

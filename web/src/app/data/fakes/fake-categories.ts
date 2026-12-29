@@ -1,6 +1,6 @@
 import { AppError } from '../app-error';
-import { CategoryReader, CategorySupporter } from '../categories';
-import { Category, CategoryRules } from '../models';
+import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
+import { Category, CategoryKind, CategoryRules, ReviewDecision } from '../models';
 
 let created = 0;
 
@@ -21,7 +21,7 @@ export function aCategory(changes: Partial<Category> = {}): Category {
   };
 }
 
-export class FakeCategories implements CategoryReader, CategorySupporter {
+export class FakeCategories implements CategoryReader, CategorySupporter, CategoryAdmin {
   /** Every request to change something, in order. */
   readonly requests: string[] = [];
   /** When set, every change fails with it. */
@@ -41,8 +41,7 @@ export class FakeCategories implements CategoryReader, CategorySupporter {
 
   async suggest(title: string, description: string): Promise<void> {
     await this.request(`suggest ${title}`);
-    const same = this.items.find((item) => item.title.toLowerCase() === title.toLowerCase());
-    if (same) throw new AppError(same.status === 'rejected' ? 'already_rejected' : 'duplicate_title');
+    this.assertTitleFree(title);
     this.items.push(
       aCategory({
         title,
@@ -63,6 +62,44 @@ export class FakeCategories implements CategoryReader, CategorySupporter {
     if (item.supported_by_me !== supported) item.supports += supported ? 1 : -1;
     item.supported_by_me = supported;
     return item.supports;
+  }
+
+  async createRequired(title: string, description: string, kind: CategoryKind): Promise<void> {
+    await this.request(`require ${title}`);
+    this.assertTitleFree(title);
+    this.items.push(
+      aCategory({ title, description: description || null, kind, origin: 'required' }),
+    );
+  }
+
+  async review(id: string, decision: ReviewDecision): Promise<void> {
+    await this.request(`${decision.approve ? 'approve' : 'reject'} ${id}`);
+    const item = this.find(id);
+    if (!decision.approve) {
+      item.status = 'rejected';
+      return;
+    }
+    this.assertTitleFree(decision.title, id);
+    Object.assign(item, { status: 'approved', title: decision.title, kind: decision.kind });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.request(`remove ${id}`);
+    this.items.splice(this.items.indexOf(this.find(id)), 1);
+  }
+
+  private find(id: string): Category {
+    const item = this.items.find((candidate) => candidate.id === id);
+    if (!item) throw new AppError('category_not_found');
+    return item;
+  }
+
+  private assertTitleFree(title: string, except?: string): void {
+    const same = this.items.find(
+      (item) => item.title.toLowerCase() === title.toLowerCase() && item.id !== except,
+    );
+    if (same)
+      throw new AppError(same.status === 'rejected' ? 'already_rejected' : 'duplicate_title');
   }
 
   private async request(name: string): Promise<void> {

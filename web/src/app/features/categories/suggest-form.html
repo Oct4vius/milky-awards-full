@@ -12,7 +12,9 @@
       [attr.aria-invalid]="!!titleError()"
       aria-describedby="suggest-title-error"
     />
-    <p id="suggest-title-error" class="font-medium text-snout" aria-live="polite">{{ titleError() }}</p>
+    <p id="suggest-title-error" class="font-medium text-snout" aria-live="polite">
+      {{ titleError() }}
+    </p>
   </div>
   <div>
     <label class="mb-1 block font-semibold" for="suggest-description">
@@ -25,10 +27,10 @@
       [formField]="fields.description"
     ></textarea>
   </div>
-  @if (error(); as message) {
+  @if (action.error(); as message) {
     <app-notice>{{ message }}</app-notice>
   }
-  <button class="btn btn-milk self-start" [disabled]="fields().submitting()">Mandar sugerencia</button>
+  <button class="btn btn-milk self-start" [disabled]="action.running()">Mandar sugerencia</button>
   <p role="status">
     @if (sent()) {
       Enviada. Cuando un admin la apruebe, el grupo la podrá apoyar.

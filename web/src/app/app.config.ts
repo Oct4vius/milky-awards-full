@@ -4,9 +4,5 @@ import { routes } from './app.routes';
 import { provideSupabaseData } from './data/supabase/provide-supabase-data';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideSupabaseData(),
-  ],
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideSupabaseData()],
 };

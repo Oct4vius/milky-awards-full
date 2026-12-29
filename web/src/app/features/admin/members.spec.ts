@@ -1,0 +1,70 @@
+import { aMember, FakeMemberAdmin } from '../../data/fakes/fake-members';
+import { renderScreen } from '../../testing/render-screen';
+import { Members } from './members';
+
+const boss = () =>
+  aMember({ id: 'jefa', display_name: 'La Jefa', discord_username: 'jefa', is_admin: true });
+
+describe('Members', () => {
+  it('says who has never signed in', async () => {
+    const members = new FakeMemberAdmin([
+      boss(),
+      aMember({ id: 'x', display_name: 'Fantasma', discord_username: 'fantasma', user_id: null }),
+    ]);
+    const { row, has } = await renderScreen(Members, { members });
+    expect(has('No ha entrado nunca', row('Fantasma'))).toBe(true);
+    expect(has('No ha entrado nunca', row('La Jefa'))).toBe(false);
+  });
+
+  it('invites someone', async () => {
+    const members = new FakeMemberAdmin([boss()]);
+    const { fill, press, row, has } = await renderScreen(Members, { members });
+    await fill('Nombre', 'Mengana');
+    await fill('Usuario de Discord', 'mengana');
+    await press('Invitar');
+    expect(has('@mengana', row('Mengana'))).toBe(true);
+  });
+
+  it('explains a repeated username and keeps what was written', async () => {
+    const members = new FakeMemberAdmin([boss()]);
+    const { page, fill, press, has } = await renderScreen(Members, { members });
+    await fill('Nombre', 'Otra');
+    await fill('Usuario de Discord', 'jefa');
+    await press('Invitar');
+    expect(has('Ese usuario de Discord ya está en la lista.')).toBe(true);
+    expect(page.querySelector('input')?.value).toBe('Otra');
+  });
+
+  it('edits in place, warning that a new username locks out the old account', async () => {
+    const members = new FakeMemberAdmin([boss(), aMember()]);
+    const { row, press, fill, has } = await renderScreen(Members, { members });
+    await press('Editar', row('Fulano'));
+    expect(has('la cuenta anterior ya no podrá entrar')).toBe(false);
+    await fill('Usuario de Discord', 'fulanito', row('Fulano'));
+    expect(has('la cuenta anterior ya no podrá entrar')).toBe(true);
+    await press('Guardar', row('Fulano'));
+    expect(has('@fulanito', row('Fulano'))).toBe(true);
+    expect(has('Guardar')).toBe(false);
+  });
+
+  it('removes someone after confirming, and lets them back in', async () => {
+    const members = new FakeMemberAdmin([boss(), aMember()]);
+    const { row, press, has } = await renderScreen(Members, { members });
+    await press('Sacar', row('Fulano'));
+    expect(members.members[1].active).toBe(true);
+    await press('Sí, sacar', row('Fulano'));
+    expect(members.members[1].active).toBe(false);
+    expect(has('Fuera de la lista', row('Fulano'))).toBe(true);
+    await press('Volver a meter', row('Fulano'));
+    expect(members.members[1].active).toBe(true);
+  });
+
+  it('refuses to lose the last admin', async () => {
+    const { row, press, has } = await renderScreen(Members, {
+      members: new FakeMemberAdmin([boss()]),
+    });
+    await press('Sacar', row('La Jefa'));
+    await press('Sí, sacar', row('La Jefa'));
+    expect(has('No nos podemos quedar sin admins', row('La Jefa'))).toBe(true);
+  });
+});

@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
+import { KIND_LABELS } from '../../core/category-kinds';
 import { Category } from '../../data/models';
-
-const KINDS = { person: 'De persona', moment: 'De momento' };
 
 /** A category in a list. What can be done with it goes inside. */
 @Component({
@@ -52,6 +51,6 @@ export class CategoryRow {
   readonly category = input.required<Category>();
   protected readonly kind = computed(() => {
     const kind = this.category().kind;
-    return kind && KINDS[kind];
+    return kind && KIND_LABELS[kind];
   });
 }

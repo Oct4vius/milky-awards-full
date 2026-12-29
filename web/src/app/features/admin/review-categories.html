@@ -1,0 +1,54 @@
+<h1 class="mb-6 text-5xl md:text-6xl">Categorías</h1>
+
+@if (!categories.hasValue() || !editions.loaded()) {
+  <app-load-state [error]="categories.error() ?? editions.error()" (retry)="retry()" />
+} @else if (!editions.current()) {
+  <p class="text-lg">Todavía no hay premios en marcha. Ábrelos en Etapa.</p>
+} @else if (!editable()) {
+  <p class="text-lg">Esta etapa ya pasó, así que las categorías no se pueden cambiar.</p>
+} @else {
+  <div class="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_23rem]">
+    <div class="flex min-w-0 flex-col gap-12">
+      <section>
+        <h2 class="text-3xl">Por revisar</h2>
+        @if (pending().length) {
+          <ul class="divide-y-2 divide-spot">
+            @for (item of pending(); track item.id) {
+              <li app-review-item [category]="item" (changed)="categories.reload()"></li>
+            }
+          </ul>
+        } @else {
+          <p class="mt-2 text-lg">No hay nada por revisar.</p>
+        }
+      </section>
+
+      @if (approved().length) {
+        <section>
+          <h2 class="text-3xl">Aprobadas</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of approved(); track item.id) {
+              <li app-approved-item [category]="item" (changed)="categories.reload()"></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (rejected().length) {
+        <section>
+          <h2 class="text-3xl">Rechazadas</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of rejected(); track item.id) {
+              <li app-review-item [category]="item" (changed)="categories.reload()"></li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <aside class="on-spot panel self-start">
+      <h2 class="mb-1 text-3xl">Obligatoria nueva</h2>
+      <p class="mb-4">Va seguro, sin pelear por apoyos.</p>
+      <app-required-form (added)="categories.reload()" />
+    </aside>
+  </div>
+}

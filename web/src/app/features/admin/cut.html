@@ -1,0 +1,74 @@
+@if (!lines.hasValue()) {
+  <app-load-state [error]="lines.error()" (retry)="lines.reload()" />
+} @else {
+  <div>
+    <h2 class="text-3xl">{{ open() ? 'Si cerrara ahora' : 'Así quedó' }}</h2>
+    @if (!lines.value().length) {
+      <p class="mt-2 text-lg">Todavía no hay ninguna categoría aprobada.</p>
+    }
+  </div>
+
+  @if (tied().length) {
+    <section>
+      <h3 class="text-xl font-bold">Empatadas ({{ tied().length }})</h3>
+      <p>
+        {{
+          open()
+            ? 'Si se queda así, habrá que elegir ' + places() + '.'
+            : 'Elige ' + places() + ' de estas.'
+        }}
+      </p>
+      <ul class="mt-2 divide-y-2 divide-spot">
+        @for (line of tied(); track line.category_id) {
+          <li class="flex items-center justify-between gap-4 py-2">
+            @if (open()) {
+              <span class="wrap-anywhere">{{ line.title }}</span>
+            } @else {
+              <label class="flex min-h-11 grow items-center gap-3 wrap-anywhere">
+                <input
+                  class="size-5 shrink-0"
+                  type="checkbox"
+                  [checked]="chosen().has(line.category_id)"
+                  (change)="toggle(line.category_id)"
+                />
+                {{ line.title }}
+              </label>
+            }
+            <span class="shrink-0 text-faint">{{ supports(line) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @for (group of groups(); track group.title) {
+    <section>
+      <h3 class="text-xl font-bold">{{ group.title }} ({{ group.lines.length }})</h3>
+      <ul class="mt-2 divide-y-2 divide-spot">
+        @for (line of group.lines; track line.category_id) {
+          <li class="flex items-center justify-between gap-4 py-2">
+            <span class="wrap-anywhere">{{ line.title }}</span>
+            <span class="shrink-0 text-faint">{{ supports(line) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (!open() && lines.value().length) {
+    <section class="flex max-w-md flex-col gap-4">
+      <h2 class="text-3xl">Siguiente etapa</h2>
+      <app-date-field [label]="'Cierre de ' + nextStage" [(value)]="closesAt" />
+      @if (action.error(); as message) {
+        <app-notice>{{ message }}</app-notice>
+      }
+      <app-confirm-button
+        [label]="'Pasar a ' + nextStage"
+        question="¿Seguro? Las categorías quedan fijas y no se puede volver atrás."
+        confirmLabel="Sí, pasar"
+        [disabled]="!ready()"
+        (confirmed)="moveOn()"
+      />
+    </section>
+  }
+}

@@ -9,7 +9,11 @@ export class Clock {
   readonly now = this._now.asReadonly();
 
   constructor() {
-    const timer = setInterval(() => this._now.set(Date.now()), TICK);
+    const timer = setInterval(() => this.refresh(), TICK);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  refresh(): void {
+    this._now.set(Date.now());
   }
 }

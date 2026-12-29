@@ -10,7 +10,9 @@ const SUPPORT = 'Ete tiene que ir';
 const WITHDRAW = 'Mentira ete no va no';
 
 async function render(categories: FakeCategories, options: FakeDataOptions = {}) {
-  TestBed.configureTestingModule({ providers: [provideRouter([]), provideFakeData({ ...options, categories })] });
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideFakeData({ ...options, categories })],
+  });
   const fixture = TestBed.createComponent(Categories);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;

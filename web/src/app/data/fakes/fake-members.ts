@@ -1,6 +1,6 @@
 import { AppError } from '../app-error';
-import { MembershipClaimer } from '../members';
-import { Member } from '../models';
+import { MemberAdmin, MembershipClaimer } from '../members';
+import { Member, MemberDetails, MemberInput } from '../models';
 
 export const FULANO: Member = {
   id: 'member-fulano',
@@ -26,5 +26,63 @@ export class FakeMembershipClaimer extends MembershipClaimer {
     if (this.result === null) throw new AppError('not_invited');
     if (this.result instanceof AppError) throw this.result;
     return this.result;
+  }
+}
+
+export function aMember(changes: Partial<MemberDetails> = {}): MemberDetails {
+  return {
+    ...FULANO,
+    active: true,
+    created_at: new Date().toISOString(),
+    discord_id: '1001',
+    discord_username: 'fulano',
+    user_id: 'user-fulano',
+    ...changes,
+  };
+}
+
+export class FakeMemberAdmin extends MemberAdmin {
+  constructor(public members: MemberDetails[] = []) {
+    super();
+  }
+
+  override async list(): Promise<MemberDetails[]> {
+    return structuredClone(this.members);
+  }
+
+  override async save({ id, displayName, discordUsername, isAdmin }: MemberInput): Promise<void> {
+    if (!displayName.trim()) throw new AppError('invalid_name');
+    if (this.members.some((m) => m.discord_username === discordUsername && m.id !== id)) {
+      throw new AppError('username_taken');
+    }
+    const changes = {
+      display_name: displayName,
+      discord_username: discordUsername,
+      is_admin: isAdmin,
+    };
+    if (id === null) {
+      const next = `member-${this.members.length + 1}`;
+      this.members.push(aMember({ ...changes, id: next, user_id: null, discord_id: null }));
+      return;
+    }
+    if (!isAdmin) this.assertAdminRemains(id);
+    Object.assign(this.find(id), changes);
+  }
+
+  override async setActive(id: string, active: boolean): Promise<void> {
+    if (!active) this.assertAdminRemains(id);
+    this.find(id).active = active;
+  }
+
+  private find(id: string): MemberDetails {
+    const member = this.members.find((candidate) => candidate.id === id);
+    if (!member) throw new AppError('member_not_found');
+    return member;
+  }
+
+  private assertAdminRemains(leaving: string): void {
+    if (!this.members.some((m) => m.is_admin && m.active && m.id !== leaving)) {
+      throw new AppError('last_admin');
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, memberGuard, notInvitedGuard } from './core/guards';
+import { adminGuard, guestGuard, memberGuard, notInvitedGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -25,6 +25,27 @@ export const routes: Routes = [
       {
         path: 'categorias',
         loadComponent: () => import('./features/categories/categories').then((m) => m.Categories),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'etapa' },
+          {
+            path: 'etapa',
+            loadComponent: () => import('./features/admin/stage').then((m) => m.Stage),
+          },
+          {
+            path: 'categorias',
+            loadComponent: () =>
+              import('./features/admin/review-categories').then((m) => m.ReviewCategories),
+          },
+          {
+            path: 'invitados',
+            loadComponent: () => import('./features/admin/members').then((m) => m.Members),
+          },
+        ],
       },
     ],
   },

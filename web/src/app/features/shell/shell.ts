@@ -13,6 +13,9 @@ import { Avatar } from '../../shared/avatar';
       <a class="rounded font-display text-2xl leading-none" routerLink="/">Milky Awards</a>
       @if (session.member(); as member) {
         <div class="flex items-center gap-3">
+          @if (member.is_admin) {
+            <a class="link" routerLink="/admin">Admin</a>
+          }
           <app-avatar [name]="member.display_name" [url]="member.avatar_url" />
           <span class="hidden font-semibold sm:inline">{{ member.display_name }}</span>
           <button class="link min-h-11" type="button" (click)="session.signOut()">Salir</button>

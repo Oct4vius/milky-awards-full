@@ -7,7 +7,9 @@ import { Categories } from './categories';
 
 async function render() {
   const fake = new FakeCategories();
-  TestBed.configureTestingModule({ providers: [provideRouter([]), provideFakeData({ categories: fake })] });
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideFakeData({ categories: fake })],
+  });
   const fixture = TestBed.createComponent(Categories);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;

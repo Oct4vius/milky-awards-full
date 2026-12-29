@@ -9,7 +9,9 @@
 
 @if (view(); as stage) {
   <div class="grid grow md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-    <section class="flex flex-col items-start justify-center gap-5 px-5 pt-4 pb-18 sm:px-10 md:py-16 lg:pl-20">
+    <section
+      class="flex flex-col items-start justify-center gap-5 px-5 pt-4 pb-18 sm:px-10 md:py-16 lg:pl-20"
+    >
       <h1 class="text-[clamp(3.1rem,15vw,4.5rem)] md:text-[clamp(3.5rem,7.6vw,7.5rem)]">
         {{ stage.title }}
       </h1>
@@ -32,7 +34,10 @@
     </section>
 
     <!-- One huge spot of the cow, with the glass on it. -->
-    <section class="relative grid items-center bg-spot px-5 pt-4 pb-12 text-milk md:py-16" aria-label="Camino a la gala">
+    <section
+      class="relative grid items-center bg-spot px-5 pt-4 pb-12 text-milk md:py-16"
+      aria-label="Camino a la gala"
+    >
       <svg
         class="absolute inset-x-0 bottom-[calc(100%-1px)] h-10 w-full fill-spot md:hidden"
         viewBox="0 0 360 40"
@@ -47,10 +52,14 @@
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M80 0H22C-6 50 4 112 34 160s30 96 8 152-54 92-26 156 44 78 28 142-22 74-6 110h42Z" />
+        <path
+          d="M80 0H22C-6 50 4 112 34 160s30 96 8 152-54 92-26 156 44 78 28 142-22 74-6 110h42Z"
+        />
       </svg>
 
-      <div class="mx-auto flex w-full h-60 max-w-sm items-stretch gap-6 md:h-88 md:max-w-lg md:gap-10 lg:h-104">
+      <div
+        class="mx-auto flex w-full h-60 max-w-sm items-stretch gap-6 md:h-88 md:max-w-lg md:gap-10 lg:h-104"
+      >
         <app-milk-glass class="aspect-5/8 h-full shrink-0" [level]="stage.level" />
         <ol class="flex grow flex-col-reverse py-2">
           @for (step of stage.steps; track step.title) {

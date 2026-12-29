@@ -1,4 +1,6 @@
-<div class="mx-auto grid w-full max-w-6xl gap-x-14 gap-y-10 px-5 pt-4 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+<div
+  class="mx-auto grid w-full max-w-6xl gap-x-14 gap-y-10 px-5 pt-4 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_23rem]"
+>
   <header class="flex flex-col items-start gap-3 lg:col-span-2">
     <a class="link" routerLink="/">Volver a la portada</a>
     <h1 class="text-[clamp(2.9rem,14vw,4rem)] md:text-7xl">Categorías</h1>
@@ -108,7 +110,7 @@
     </div>
 
     @if (store.open() && store.rules(); as rules) {
-      <aside class="on-spot self-start rounded-[2.6rem_1.8rem_3rem_2rem] px-6 py-8 lg:sticky lg:top-6">
+      <aside class="on-spot panel self-start lg:sticky lg:top-6">
         <app-suggest-form [rules]="rules" />
       </aside>
     }

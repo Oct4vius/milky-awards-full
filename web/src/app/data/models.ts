@@ -19,3 +19,24 @@ type NullableInCategory = 'description' | 'kind' | 'suggested_by_name';
 export type Category = Omit<CategoryRow, NullableInCategory> & {
   [Column in NullableInCategory]: CategoryRow[Column] | null;
 };
+export type CategoryKind = Enums<'category_kind'>;
+
+/** Decision of an admin about a suggestion. Approving can correct its title. */
+export type ReviewDecision =
+  { approve: true; title: string; kind: CategoryKind } | { approve: false };
+
+/** Everything an admin sees about someone in the guest list. */
+export type MemberDetails = Functions['admin_list_members']['Returns'][number];
+
+export interface MemberInput {
+  /** Null to invite someone new. */
+  id: string | null;
+  displayName: string;
+  discordUsername: string;
+  isAdmin: boolean;
+}
+
+/** What would happen to a category if the stage closed now. */
+export type CutLine = Omit<Functions['admin_preview_cut']['Returns'][number], 'outcome'> & {
+  outcome: 'in' | 'tied' | 'out';
+};

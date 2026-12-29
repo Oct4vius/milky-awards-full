@@ -21,7 +21,9 @@ const BOTTOM = 306;
   template: `
     <svg viewBox="0 0 200 320" class="h-full w-full overflow-visible">
       <defs>
-        <clipPath id="glass-inside"><path d="M14 6 32 300q1 10 12 10h112q11 0 12-10L186 6Z" /></clipPath>
+        <clipPath id="glass-inside">
+          <path d="M14 6 32 300q1 10 12 10h112q11 0 12-10L186 6Z" />
+        </clipPath>
       </defs>
       <g clip-path="url(#glass-inside)">
         <path
