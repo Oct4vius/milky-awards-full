@@ -27,3 +27,5 @@ insert into public.members (display_name, discord_username, is_admin) values
   ('Admin Local', 'admin_local', true),
   ('Miembro Local', 'miembro_local', false),
   ('Nunca Entró', 'nunca_entro', false);
+
+insert into public.editions (year, categories_close_at) values (2026, now() + interval '7 days');
