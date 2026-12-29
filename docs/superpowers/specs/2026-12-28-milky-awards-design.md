@@ -50,12 +50,14 @@ Una edición por año. Siempre está en una de estas etapas:
 
 - **[Tú]** Los propone el grupo.
 - Cada persona hace una nominación por categoría y puede cambiarla hasta el cierre.
-- **De persona:** elige a alguien de la lista de invitados, nunca a sí misma.
+- **De persona:** **[Tú]** elige a alguien de la lista de invitados, nunca a sí misma. Si falta alguien, **cualquiera** escribe su nombre y lo nomina al momento; desde ahí sale para todos.
+- Una persona añadida así no puede entrar en la web mientras un admin no le ponga su usuario de Discord. No se repiten nombres iguales, y los admins pueden corregirla o sacarla. No se guarda quién la añadió, porque eso diría quién la nominó.
+- Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió ve que le falta esa categoría.
 - **De momento:** añade un clip o apoya uno ya aprobado. Añadir un clip cuenta como su nominación.
-- Un admin aprueba los clips. Si rechaza uno, esa nominación se borra y su autor ve que debe elegir otro.
+- Un admin aprueba los clips. Los ve sin autor, porque añadir un clip es nominarlo. Si rechaza uno, sus nominaciones se borran y su autor ve que debe elegir otro.
 - No se muestran recuentos ni quién nominó a quién, tampoco a los admins.
 - Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
-- Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla.
+- Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla. Antes de pasar a votación solo ve si cada categoría tiene suficientes, no quién va ganando.
 
 ### 3. Votación
 
@@ -178,7 +180,9 @@ La apariencia se decide con bocetos antes de programar la gala. Punto de partida
 El plan gratis de Supabase da 1 GB de almacenamiento, 50 MB por archivo y unos 5 GB de descarga al mes, más otros 5 GB si salen de la caché.
 
 - Archivos MP4 o WebM de hasta **20 MB y 45 segundos**, o un enlace de YouTube. Otros enlaces no se aceptan en esta versión, porque no podemos asegurar que se reproduzcan en la gala.
-- Una persona, un clip por categoría. Si añade otro, reemplaza al anterior.
+- Una persona, un clip por categoría. Si añade otro, reemplaza al anterior mientras no esté aprobado. Aprobado ya no se cambia: otros pueden haberlo nominado.
+- El archivo lo borra solo quien lo subió. Supabase le dice a quien borra de quién era, así que un admin sabría quién nominó.
+- La duración la mide la web al elegir el archivo; Postgres no puede abrir un video. Quien se la salte se topa con el admin que aprueba.
 - Solo se descarga el video al darle a reproducir.
 - El espacio es privado y se accede con enlaces temporales.
 
@@ -203,7 +207,7 @@ Navegador (Angular) ── lecturas, filtradas por RLS ──► Supabase
 | Tabla | Contenido | Regla principal |
 |---|---|---|
 | `editions` | Año, etapa, fechas de cierre | Una sola activa |
-| `members` | Nombre, foto, Discord, admin, activo | Identificador de Discord único |
+| `members` | Nombre, foto, Discord (vacío si solo se puede nominar), admin, dueño, activo | Identificador de Discord único |
 | `categories` | Título, tipo, obligatoria u opcional, estado, orden | Título único por edición |
 | `category_supports` | Apoyos | Única por categoría y persona |
 | `clips` | Archivo o enlace, autor, estado | Un clip por categoría y autor |
