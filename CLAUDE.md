@@ -30,6 +30,20 @@ Angular 22, Tailwind 4 y Vitest en `web/`. Supabase (Postgres, Auth con Discord,
 - El Angular instalado globalmente es el 19. Usar siempre el del proyecto: `npm --prefix web exec ng -- ...`.
 - Supabase local necesita Docker y usa los puertos **5532x**, porque otro proyecto ocupa los 5432x. No detener contenedores ajenos.
 
+## Comandos
+
+Desde la raíz. La primera vez: `npm ci` y `npm --prefix web ci`.
+
+- `npm run web`: la web en `http://localhost:4200`
+- `npm run web:test`, `npm run web:build`: Vitest y compilación
+- `npm run db:start`, `npm run db:stop`: Supabase local, solo el de este proyecto
+- `npm run db:reset`: rehace la base local con migraciones y `seed.sql`
+- `npm run db:test`: pgTAP
+- `npm run db:types`: regenera `database.types.ts`; hacerlo tras cada migración
+- `npm run e2e`: Playwright
+
+La configuración de Supabase está en `supabase/config.jsonc`. Las claves de Discord para probar en local van en `supabase/.env`.
+
 ## Estructura
 
 ```

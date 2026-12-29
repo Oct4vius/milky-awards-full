@@ -1,0 +1,19 @@
+{
+  "name": "milky-awards-workspace",
+  "private": true,
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types --lang=typescript --schema public > web/src/app/data/supabase/database.types.ts && npm --prefix web exec prettier -- --write web/src/app/data/supabase/database.types.ts",
+    "web": "npm --prefix web start",
+    "web:test": "npm --prefix web test -- --watch=false",
+    "web:build": "npm --prefix web run build",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "supabase": "^3.8.0"
+  }
+}

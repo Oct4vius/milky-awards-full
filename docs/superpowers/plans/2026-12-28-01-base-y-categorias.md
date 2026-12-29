@@ -52,7 +52,7 @@ Cada plan se escribe al llegar a él, con lo aprendido en el anterior.
 .gitignore                     excluye Back-end/, Front-end/, .env, node_modules
 package.json                   CLI de Supabase, Playwright y comandos del proyecto
 supabase/
-  config.toml                  Discord, URLs de retorno
+  config.jsonc                  Discord, URLs de retorno
   seed.sql                     datos SOLO locales
   migrations/                  una por tarea: members, editions, categories, closing
   tests/                       un archivo pgTAP por migración
@@ -86,7 +86,7 @@ e2e/                           Playwright
 ### Task 1: Proyecto en marcha
 
 **Files:**
-- Create: `.gitignore`, `package.json`, `supabase/config.toml`, `web/**`, `web/src/app/data/supabase/client.ts`, `.env.example`, `.github/workflows/ci.yml`
+- Create: `.gitignore`, `package.json`, `supabase/config.jsonc`, `web/**`, `web/src/app/data/supabase/client.ts`, `supabase/.env.example`, `.github/workflows/ci.yml`
 - Modify: `CLAUDE.md` (comandos)
 - Test: `web/src/app/app.spec.ts`
 
@@ -109,7 +109,7 @@ npx supabase init
 npm --prefix web i @supabase/supabase-js
 ```
 
-- [ ] **Step 5:** En `config.toml`: `project_id = "milky-awards"`, todos los puertos 5432x pasan a 5532x, `site_url = "http://localhost:4200"`, retorno permitido `http://localhost:4200/**`, y `[auth.external.discord]` con `enabled = true`, `client_id = "env(DISCORD_CLIENT_ID)"`, `secret = "env(DISCORD_CLIENT_SECRET)"`. El email queda activo solo en local, para las pruebas.
+- [ ] **Step 5:** En `config.jsonc`: `project_id = "milky-awards"`, todos los puertos 5432x pasan a 5532x, `site_url = "http://localhost:4200"`, retorno permitido `http://localhost:4200/**`, y `[auth.external.discord]` con `enabled = true`, `client_id = "env(DISCORD_CLIENT_ID)"`, `secret = "env(DISCORD_CLIENT_SECRET)"`. El email queda activo solo en local, para las pruebas.
 - [ ] **Step 6:** Generar los `environments` de Angular con la URL y la clave publicable locales, crear `SUPABASE` con `createClient` (`flowType: 'pkce'`) y añadir los comandos. `.env.example` con `DISCORD_CLIENT_ID=` y `DISCORD_CLIENT_SECRET=` vacíos.
 - [ ] **Step 7:** Cambiar `app.spec.ts` para que compruebe que se crea la app y se muestra `<router-outlet>`.
 
