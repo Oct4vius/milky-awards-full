@@ -6,17 +6,11 @@ import { clipStep } from './clip';
 import { canvas, fit, h, svg } from './dom';
 import { face } from './face';
 import { FAR_MILK, flood, FULL, MILK, surface } from './flood';
-import { places } from './layout';
+import { places, WIDTH } from './layout';
+import { Spill } from './spill';
 import { nobody } from './nobody';
 import { IN_OUT, TimelineScene } from './timeline-scene';
 
-/** Drops that run down the glass once it spills: where, how wide and how long. */
-const DRIPS = [
-  [2, 16, 1],
-  [172, 20, 0.8],
-  [184, 12, 1],
-  [16, 12, 0.6],
-];
 const DEPTH = 306; // from the rim to the bottom of a glass, in its own units
 const HEAD = 0.56; // a face of 200, inside the glass
 
@@ -29,6 +23,7 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
   const spots = places(award.finalists.length, 560);
   const twoRows = spots.at(-1)!.row > 0;
   const scale = twoRows ? 0.76 : 1.55;
+  const rise = twoRows ? 24 : 46; // how far the spill lifts the winner's face
   const top = (row: number) => (twoRows ? 300 + row * 372 : 330);
 
   const title = h('div', {
@@ -90,9 +85,8 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
       head,
       label,
       liquid: new Liquid(),
-      drips: [] as SVGRectElement[],
-      /** Animated: how full it is, how far below it waits, how much runs down. */
-      state: { level: 0, below: 900, spill: 0 },
+      /** Animated: how full it is, how far below it waits, how much spills and how much it shows. */
+      state: { level: 0, below: 900, flow: 0, wet: 0 },
       before: 0,
       /** Where the face is on the stage, for when it leaves the glass. */
       face: { x, y: 0, size: 0 },
@@ -124,14 +118,11 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
       cup.near.setAttribute('d', level ? surface(heights, 12, 188, y, 1) : '');
       cup.far.setAttribute('d', level ? surface(heights, 12, 188, y - 6, -0.5) : '');
       const lean = Math.atan((heights[middle + 4] - heights[middle - 4]) / 46) * -57;
-      const headY = Math.min(y - heights[middle] - 26, 246);
+      const headY = Math.min(y - heights[middle] - 26, 246) - rise * state.wet;
       cup.head.setAttribute(
         'transform',
         `translate(100 ${headY}) rotate(${lean}) scale(${HEAD}) translate(-100 -100)`,
       );
-      for (const drip of cup.drips) {
-        drip.setAttribute('height', String(state.spill * Number(drip.dataset['length']) * DEPTH));
-      }
       cup.face = { x: cup.x, y: cup.top + state.below + scale * headY, size: 200 * HEAD * scale };
     });
   });
@@ -198,16 +189,37 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
         return;
       }
 
-      for (const cup of won) {
-        cup.drips = DRIPS.map(([x, width, length]) => {
-          const drip = svg('rect', { x, y: 2, width, rx: width / 2, height: 0, fill: MILK });
-          drip.dataset['length'] = String(length);
-          cup.glass.append(drip);
-          return drip;
-        });
-      }
       const wave = flood(scene, award, winners);
       wave.layer.dataset['winners'] = '';
+      for (const cup of won) {
+        const spill = new Spill();
+        const shade = svg('path', { fill: FAR_MILK, transform: 'translate(-5 3)' });
+        const milk = svg('path', { fill: MILK });
+        const edge = svg('path', {
+          d: 'M20 20 36 296q1 8 10 8h108q9 0 10-8L180 20',
+          fill: 'none',
+          stroke: FAR_MILK,
+          'stroke-width': 5,
+          'stroke-linecap': 'round',
+        });
+        cup.glass.prepend(shade);
+        cup.glass.append(milk, edge);
+        scene.frame((_, seconds) => {
+          const { flow, wet } = cup.state;
+          edge.style.opacity = shade.style.opacity = String(wet);
+          // Once out of the milk, nothing covers the winner's face.
+          if (wet > 0.6) cup.glass.append(cup.head);
+          else cup.near.before(cup.head);
+          if (!wet) spill.reset();
+          const floor = Math.min((wave.sea.y + 20 - cup.top) / scale, 540);
+          spill.advance(seconds, flow, floor, (x) =>
+            wave.tide.drop((cup.x + (x - 100) * scale) / WIDTH, 0.05),
+          );
+          const line = wet ? spill.outline() : '';
+          milk.setAttribute('d', line);
+          shade.setAttribute('d', line);
+        });
+      }
       // From its glass to its place, as `out` goes from 0 to 1.
       const trip = { out: 0 };
       const photos = wave.people.map(({ photo }) => photo);
@@ -221,7 +233,7 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
         }),
       );
 
-      const spill = t + 2.1;
+      const spill = t + 2.45;
       scene.sound(t + 0.4, 'rise');
       scene.sound(t + 1.72, 'light');
       scene.sound(spill, 'fanfare');
@@ -234,8 +246,12 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
       }
       const states = won.map(({ state }) => state);
       timeline
+        // It comes back with the winner, and the face needs the room.
+        .to(title, { opacity: 0, duration: 0.5 }, t + 0.8)
         .to(states, { level: 1.02, duration: 1.3, ease: 'power2.inOut' }, t + 0.4)
-        .to(states, { spill: 1, duration: 0.9, ease: 'power1.in' }, t + 1.5)
+        .to(states, { flow: 1, duration: 0.35, ease: 'power1.in' }, t + 1.55)
+        .to(states, { wet: 1, duration: 0.7, ease: 'power2.out' }, t + 1.65)
+        .set(states, { flow: 0 }, spill + 1.7)
         .set(
           won.map(({ head }) => head),
           { autoAlpha: 0 },
