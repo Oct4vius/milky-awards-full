@@ -95,6 +95,55 @@ export type Database = {
           },
         ];
       };
+      clips: {
+        Row: {
+          author_id: string;
+          category_id: string;
+          created_at: string;
+          id: string;
+          path: string | null;
+          status: Database['public']['Enums']['clip_status'];
+          title: string;
+          youtube_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          category_id: string;
+          created_at?: string;
+          id?: string;
+          path?: string | null;
+          status?: Database['public']['Enums']['clip_status'];
+          title: string;
+          youtube_id?: string | null;
+        };
+        Update: {
+          author_id?: string;
+          category_id?: string;
+          created_at?: string;
+          id?: string;
+          path?: string | null;
+          status?: Database['public']['Enums']['clip_status'];
+          title?: string;
+          youtube_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'clips_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'clips_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       editions: {
         Row: {
           categories_close_at: string | null;
@@ -165,6 +214,60 @@ export type Database = {
           user_id?: string | null;
         };
         Relationships: [];
+      };
+      nominations: {
+        Row: {
+          category_id: string;
+          clip_id: string | null;
+          created_at: string;
+          member_id: string;
+          person_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          clip_id?: string | null;
+          created_at?: string;
+          member_id: string;
+          person_id?: string | null;
+        };
+        Update: {
+          category_id?: string;
+          clip_id?: string | null;
+          created_at?: string;
+          member_id?: string;
+          person_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'nominations_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'nominations_clip_id_category_id_fkey';
+            columns: ['clip_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'clips';
+            referencedColumns: ['id', 'category_id'];
+          },
+          {
+            foreignKeyName: 'nominations_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'nominations_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {
@@ -290,6 +393,38 @@ export type Database = {
           title: string;
         }[];
       };
+      list_nominations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category_id: string;
+          clip_id: string;
+          description: string;
+          kind: Database['public']['Enums']['category_kind'];
+          notice: string;
+          person_id: string;
+          title: string;
+        }[];
+      };
+      my_progress: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          done: number;
+          total: number;
+        }[];
+      };
+      nominate_new_person: { Args: { p_category: string; p_name: string }; Returns: string };
+      nominate_person: { Args: { p_category: string; p_person: string }; Returns: undefined };
+      nomination_rules: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          clip_max_bytes: number;
+          clip_max_seconds: number;
+          clip_title_max: number;
+          clip_title_min: number;
+          finalists: number;
+          min_candidates: number;
+        }[];
+      };
       set_category_support: { Args: { p_category: string; p_supported: boolean }; Returns: number };
       suggest_category: { Args: { p_description: string; p_title: string }; Returns: string };
     };
@@ -297,6 +432,7 @@ export type Database = {
       category_kind: 'person' | 'moment';
       category_origin: 'required' | 'optional';
       category_status: 'suggested' | 'approved' | 'rejected' | 'selected' | 'discarded';
+      clip_status: 'pending' | 'approved' | 'rejected';
       edition_stage: 'categories' | 'nominations' | 'voting' | 'gala' | 'finished';
     };
     CompositeTypes: {
@@ -412,6 +548,7 @@ export const Constants = {
       category_kind: ['person', 'moment'],
       category_origin: ['required', 'optional'],
       category_status: ['suggested', 'approved', 'rejected', 'selected', 'discarded'],
+      clip_status: ['pending', 'approved', 'rejected'],
       edition_stage: ['categories', 'nominations', 'voting', 'gala', 'finished'],
     },
   },

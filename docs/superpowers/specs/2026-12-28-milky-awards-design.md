@@ -54,7 +54,7 @@ Una edición por año. Siempre está en una de estas etapas:
 - Una persona añadida así no puede entrar en la web mientras un admin no le ponga su usuario de Discord. No se repiten nombres iguales, y los admins pueden corregirla o sacarla. No se guarda quién la añadió, porque eso diría quién la nominó.
 - Si un admin saca a alguien, sus nominaciones dejan de contar y quien lo eligió ve que le falta esa categoría.
 - **De momento:** añade un clip o apoya uno ya aprobado. Añadir un clip cuenta como su nominación.
-- Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, sus nominaciones se borran y su autor ve que debe elegir otro.
+- Un admin aprueba los clips. **[Tú]** Los admins ven quién mandó cada clip; el resto del grupo, no. El formulario lo avisa. Si rechaza uno, aunque ya estuviera aprobado, sus nominaciones dejan de contar y quienes lo eligieron ven que deben elegir otro. Rechazar no se deshace.
 - No se muestran recuentos ni quién nominó a quién, tampoco a los admins. Haber mandado un clip no dice a quién se nominó al final: se puede cambiar.
 - Pasan los **4** con más nominaciones. Si hay empate en el cuarto puesto, pasan todos los empatados.
 - Si una categoría tiene menos de 2 candidatos, el admin debe alargar la etapa o retirarla. Antes de pasar a votación solo ve si cada categoría tiene suficientes, no quién va ganando.
