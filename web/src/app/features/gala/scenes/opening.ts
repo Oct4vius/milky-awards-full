@@ -21,6 +21,10 @@ export function opening(scene: TimelineScene): void {
   });
   root.append(subtitle);
 
+  scene.frame(() => {
+    if (scene.levels.pour > 0.1) tide.drop(Math.random(), 0.8);
+  });
+
   const letters = new SplitText(title, { type: 'words,chars' }).chars;
   gsap.set(letters, { autoAlpha: 0, scale: 1.5, rotation: (i: number) => ((i * 37) % 15) - 7 });
   gsap.set(subtitle, { autoAlpha: 0, y: 50 });
@@ -36,7 +40,6 @@ export function opening(scene: TimelineScene): void {
     scene.music({ pour: 0.7 }, pour, 0.3);
     timeline
       .to(sea, { y: 850, duration: 2, ease: 'power1.inOut' }, pour)
-      .call(() => tide.push(0.3, 14), undefined, pour + 0.6)
       .to(subtitle, { autoAlpha: 1, y: 0, duration: 0.8 }, pour + 1.7);
     scene.music({ pour: 0 }, pour + 1.6, 0.5);
     scene.sound(pour + 1.6, 'fanfare');

@@ -29,7 +29,6 @@ export function closing(scene: TimelineScene): void {
   const items = awards.map(({ id, title }, i) => {
     const names = (backstage.winners.get(id) ?? []).map(({ name }) => name);
     const award = h('div', { class: 'truncate font-semibold text-faint', text: title });
-    award.style.fontSize = '32px';
     const who = h('div', {
       class: 'font-display leading-none',
       text: names.length ? list.format(names) : 'Nadie',
@@ -49,6 +48,7 @@ export function closing(scene: TimelineScene): void {
       who,
     );
     board.append(item);
+    fit(award, width - 40, 60, 32);
     fit(who, width - 40, Math.min(height - 62, 96), 64);
     return item;
   });

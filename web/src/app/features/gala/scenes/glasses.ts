@@ -39,7 +39,7 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
   root.append(title);
   fit(title, 1700, 500, 230);
   const question = h('div', {
-    class: 'absolute text-right font-display leading-none text-snout',
+    class: 'absolute text-right font-display leading-none text-balance text-snout',
     style: { right: '110px', top: '84px', width: '800px', fontSize: '84px' },
     text: '¿A quién se le bota la leche?',
   });
@@ -73,7 +73,7 @@ export function glasses(scene: TimelineScene, { data }: Act): void {
     );
     art.append(glass);
     const label = h('div', {
-      class: 'absolute text-center font-display leading-none',
+      class: 'absolute text-center font-display leading-none text-balance',
       style: { left: `${x - width / 2 + 20}px`, top: `${top(row) + DEPTH * scale + 30}px` },
       text: finalist.name,
     });

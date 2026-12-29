@@ -16,8 +16,8 @@ describe('places', () => {
   it('never leaves anyone out of the screen', () => {
     for (let count = 1; count <= 16; count++) {
       for (const { x, width } of places(count, 560)) {
-        expect(x - width / 2).toBeGreaterThan(-0.01);
-        expect(x + width / 2).toBeLessThan(1920.01);
+        expect(x - width / 2).toBeGreaterThan(39);
+        expect(x + width / 2).toBeLessThan(1881);
       }
     }
   });

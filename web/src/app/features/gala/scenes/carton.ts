@@ -90,7 +90,7 @@ export function carton(
   clips: ClipLibrary,
 ): HTMLElement {
   const name = h('div', {
-    class: 'max-w-full text-center font-display leading-none',
+    class: 'max-w-full text-center font-display leading-none text-balance',
     text: finalist.name,
   });
   const front = side(

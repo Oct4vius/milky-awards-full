@@ -39,7 +39,8 @@ export function fit(node: HTMLElement, width: number, height: number, max: numbe
   node.style.overflowWrap = 'anywhere';
   for (let size = max; size >= SMALLEST; size -= 2) {
     node.style.fontSize = `${size}px`;
-    if (node.scrollWidth <= width && node.scrollHeight <= height) break;
+    // Browsers measure in whole pixels.
+    if (node.scrollWidth <= Math.ceil(width) && node.scrollHeight <= Math.ceil(height)) break;
   }
   return node;
 }

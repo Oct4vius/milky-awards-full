@@ -80,7 +80,7 @@ export function flood(scene: TimelineScene, award: Award, winners: Finalist[]) {
       ),
     );
     const name = h('div', {
-      class: 'absolute text-center font-display leading-none',
+      class: 'absolute text-center font-display leading-none text-balance',
       style: { top: `${twoRows ? 296 + row * 390 : 590}px` },
       text: winner.name,
     });
