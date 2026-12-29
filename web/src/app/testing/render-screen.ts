@@ -1,6 +1,8 @@
 import { Type } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../app.routes';
 import { Session } from '../core/session';
 import { FakeDataOptions, provideFakeData } from '../data/fakes/provide-fake-data';
 
@@ -9,6 +11,20 @@ export async function renderScreen(screen: Type<unknown>, options: FakeDataOptio
   TestBed.configureTestingModule({ providers: [provideRouter([]), provideFakeData(options)] });
   await TestBed.inject(Session).ready(); // as the route guards do
   const fixture = TestBed.createComponent(screen);
+  return asAPerson(fixture);
+}
+
+/** Opens an address of the app on fake data, for screens that move between addresses. */
+export async function openPage(url: string, options: FakeDataOptions = {}) {
+  TestBed.configureTestingModule({
+    providers: [provideRouter(routes, withComponentInputBinding()), provideFakeData(options)],
+  });
+  const harness = await RouterTestingHarness.create(url);
+  const person = await asAPerson(harness.fixture);
+  return { ...person, address: () => TestBed.inject(Router).url };
+}
+
+async function asAPerson(fixture: ComponentFixture<unknown>) {
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
 
@@ -30,6 +46,10 @@ export async function renderScreen(screen: Type<unknown>, options: FakeDataOptio
     has: (text: string, within: Element = page) => within.textContent?.includes(text) ?? false,
     async press(text: string, within?: Element) {
       button(text, within).click();
+      await fixture.whenStable();
+    },
+    async follow(text: string, within: Element = page) {
+      find<HTMLAnchorElement>('a', text, within).click();
       await fixture.whenStable();
     },
     /** Types in a field, or ticks a checkbox or radio, found by its label. */

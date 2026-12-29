@@ -513,6 +513,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           category_id: string;
+          choice: string;
           clip_id: string;
           description: string;
           kind: Database['public']['Enums']['category_kind'];

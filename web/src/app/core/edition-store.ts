@@ -1,9 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { AppError } from '../data/app-error';
 import { EditionReader } from '../data/editions';
 import { Edition } from '../data/models';
 import { Clock } from './clock';
 import { Session } from './session';
 import { STAGES } from './stages';
+
+/** Errors that mean that the stage is not the one on screen. */
+const STAGE_MOVED = ['stage_closed', 'wrong_stage', 'no_edition'];
 
 /** The edition in progress, shared by every screen. */
 @Injectable({ providedIn: 'root' })
@@ -34,6 +38,11 @@ export class EditionStore {
     const msLeft = closesAt ? Math.max(Date.parse(closesAt) - this.clock.now(), 0) : 0;
     return { stage, index, closesAt, msLeft, open: !stage.deadline || msLeft > 0 };
   });
+
+  /** For failed changes: an admin may have closed the stage while the page was open. */
+  async reloadIfMoved(error: unknown): Promise<void> {
+    if (error instanceof AppError && STAGE_MOVED.includes(error.code)) await this.reload();
+  }
 
   async reload(): Promise<void> {
     this._error.set(null);

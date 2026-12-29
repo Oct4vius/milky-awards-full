@@ -124,6 +124,37 @@
     }
   }
 
+  /* One of several options: a label around its radio button. Yours is pink. */
+  .choice {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 3.25rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 1.6rem 1.3rem 1.7rem 1.2rem;
+    background: var(--color-milk);
+    padding: 0.4rem 1.1rem 0.4rem 0.5rem;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:has(:checked) {
+      background: var(--color-snout);
+      box-shadow: inset 0 0 0 3px var(--color-spot);
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid var(--color-spot);
+      outline-offset: 3px;
+    }
+  }
+
   .link {
     border-radius: 0.25rem;
     font-weight: 600;

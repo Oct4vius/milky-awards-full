@@ -6,6 +6,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "db:nominations": "docker exec -i supabase_db_milky-awards psql -U postgres -q -v ON_ERROR_STOP=1 -1 < supabase/nominations.sql",
     "videos:local": "supabase storage cp -r supabase/stage-videos ss:/// --local --experimental --content-type video/mp4",
     "db:types": "supabase gen types --lang=typescript --schema public > web/src/app/data/supabase/database.types.ts && npm --prefix web exec prettier -- --write web/src/app/data/supabase/database.types.ts",
     "web": "npm --prefix web start",

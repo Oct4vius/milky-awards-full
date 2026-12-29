@@ -51,7 +51,7 @@ type NominationRow = Functions['list_nominations']['Returns'][number];
 /** A category of the second stage with what this member chose, if anything. */
 export type NominationStep = Nullable<
   Omit<NominationRow, 'notice'>,
-  'description' | 'person_id' | 'clip_id'
+  'description' | 'person_id' | 'clip_id' | 'choice'
 > & {
   /** Why the previous choice no longer stands. */
   notice: 'person_gone' | 'clip_rejected' | null;

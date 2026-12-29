@@ -27,6 +27,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/categories/categories').then((m) => m.Categories),
       },
       {
+        path: 'nominar',
+        loadComponent: () => import('./features/nominate/nominate').then((m) => m.Nominate),
+      },
+      {
         path: 'admin',
         canActivate: [adminGuard],
         loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),

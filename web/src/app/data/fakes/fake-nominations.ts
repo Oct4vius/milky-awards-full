@@ -24,6 +24,7 @@ export function aStep(changes: Partial<NominationStep> = {}): NominationStep {
     kind: 'person',
     person_id: null,
     clip_id: null,
+    choice: null,
     notice: null,
     ...changes,
   };
@@ -103,8 +104,9 @@ export class FakeNominations
   async nominatePerson(category: string, person: string): Promise<void> {
     await this.request(`nominate ${person}`);
     if (person === FULANO.id) throw new AppError('self_nomination');
-    if (!this.people.some(({ id }) => id === person)) throw new AppError('person_not_found');
-    this.choose(category, { person_id: person });
+    const found = this.people.find(({ id }) => id === person);
+    if (!found) throw new AppError('person_not_found');
+    this.choose(category, { person_id: person, choice: found.display_name });
   }
 
   async nominateNewPerson(category: string, name: string): Promise<string> {
@@ -115,7 +117,7 @@ export class FakeNominations
     }
     const person = aPerson(name.trim());
     this.people.push(person);
-    this.choose(category, { person_id: person.id });
+    this.choose(category, { person_id: person.id, choice: person.display_name });
     return person.id;
   }
 
@@ -125,7 +127,7 @@ export class FakeNominations
     if (!found || (found.status !== 'approved' && !(found.mine && found.status === 'pending'))) {
       throw new AppError('clip_not_found');
     }
-    this.choose(category, { clip_id: clip });
+    this.choose(category, { clip_id: clip, choice: found.title });
   }
 
   async inCategory(category: string): Promise<Clip[]> {
@@ -178,7 +180,7 @@ export class FakeNominations
     }
     const clip = aClip({ ...changes, category_id: category, mine: true, status: 'pending' });
     this.clips = [...this.clips.filter((other) => !isMine(other)), clip];
-    this.choose(category, { clip_id: clip.id });
+    this.choose(category, { clip_id: clip.id, choice: clip.title });
   }
 
   private choose(category: string, choice: Partial<NominationStep>): void {

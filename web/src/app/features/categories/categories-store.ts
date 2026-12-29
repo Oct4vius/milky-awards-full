@@ -1,13 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
-import { AppError } from '../../data/app-error';
 import { CategoryReader, CategorySupporter } from '../../data/categories';
 import { Category, CategoryRules } from '../../data/models';
 
 /** A second tap this close to the first is the same tap, not a change of mind. */
 const DOUBLE_TAP = 500;
-
-const STAGE_MOVED = ['stage_closed', 'wrong_stage', 'no_edition'];
 
 /** State of the categories page. */
 @Injectable()
@@ -64,7 +61,7 @@ export class CategoriesStore {
     } catch (error) {
       this.update(id, before.supported_by_me, before.supports);
       this._failure.set({ id, error });
-      this.checkStage(error);
+      void this.editions.reloadIfMoved(error);
     } finally {
       this.saving.delete(id);
     }
@@ -75,7 +72,7 @@ export class CategoriesStore {
     try {
       await this.supporter.suggest(title, description);
     } catch (error) {
-      this.checkStage(error);
+      void this.editions.reloadIfMoved(error);
       throw error;
     }
     await this.load();
@@ -85,10 +82,5 @@ export class CategoriesStore {
     this._items.update((items) =>
       items.map((item) => (item.id === id ? { ...item, supported_by_me, supports } : item)),
     );
-  }
-
-  /** An admin may have closed the stage while this page was open. */
-  private checkStage(error: unknown): void {
-    if (error instanceof AppError && STAGE_MOVED.includes(error.code)) void this.editions.reload();
   }
 }

@@ -32,10 +32,10 @@ select results_eq('select done, total from my_progress()', 'values (0, 2)', 'eve
 select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'nominates Luna');
 select lives_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000005')$$, 'changes to someone without an account');
 select results_eq(
-  'select category_id, title, description, kind, person_id, clip_id, notice from list_nominations()',
+  'select category_id, title, description, kind, person_id, clip_id, choice, notice from list_nominations()',
   $$values
-    ('d0000000-0000-0000-0000-000000000001'::uuid, 'Peor excusa', 'La más floja', 'person'::category_kind, 'b0000000-0000-0000-0000-000000000005'::uuid, null::uuid, null::text),
-    ('d0000000-0000-0000-0000-000000000002'::uuid, 'Grito', null, 'moment'::category_kind, null, null, null)$$,
+    ('d0000000-0000-0000-0000-000000000001'::uuid, 'Peor excusa', 'La más floja', 'person'::category_kind, 'b0000000-0000-0000-0000-000000000005'::uuid, null::uuid, 'Primo Juan', null::text),
+    ('d0000000-0000-0000-0000-000000000002'::uuid, 'Grito', null, 'moment'::category_kind, null, null, null, null)$$,
   'reads the categories in order, with their own choice');
 select results_eq('select done, total from my_progress()', 'values (1, 2)', 'one done');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002')$$, 'P0001', 'self_nomination', 'never oneself');
@@ -65,13 +65,13 @@ select throws_ok('select * from clips', '42501', null, 'neither one');
 select throws_ok($$delete from nominations$$, '42501', null, 'nor write it');
 select is((select count(*) from list_nominations() where person_id is not null), 0::bigint, 'an admin sees only their own');
 select is(pg_get_function_result('public.list_nominations()'::regprocedure),
-  'TABLE(category_id uuid, title text, description text, kind category_kind, person_id uuid, clip_id uuid, notice text)',
+  'TABLE(category_id uuid, title text, description text, kind category_kind, person_id uuid, clip_id uuid, choice text, notice text)',
   'no authors and no counts');
 
 -- Removed people ------------------------------------------------------------------------
 select admin_set_member_active((select id from members where display_name = 'Vecina'), false);
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select results_eq('select person_id, notice from list_nominations() limit 1', $$values (null::uuid, 'person_gone')$$, 'whoever chose them has to choose again');
+select results_eq('select person_id, choice, notice from list_nominations() limit 1', $$values (null::uuid, 'Vecina', 'person_gone')$$, 'whoever chose them has to choose again');
 select results_eq('select done, total from my_progress()', 'values (0, 2)', 'it does not count as done');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', (select id from members where display_name = 'Vecina'))$$, 'P0001', 'person_not_found', 'nobody can choose them now');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');

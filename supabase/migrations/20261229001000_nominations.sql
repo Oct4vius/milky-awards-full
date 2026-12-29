@@ -64,20 +64,23 @@ $$;
 -- What a member chose in each category of the latest edition, and whether it still stands.
 create function private.member_choices(p_member uuid) returns table (
   category_id uuid, title text, description text, kind public.category_kind, "position" integer,
-  person_id uuid, clip_id uuid, state text
+  person_id uuid, clip_id uuid, choice text, state text
 )
 language sql stable security definer set search_path = '' as $$
-  select c.id, c.title, c.description, c.kind, c.position, n.person_id, n.clip_id,
+  select c.id, c.title, c.description, c.kind, c.position, n.person_id, n.clip_id, coalesce(m.display_name, k.title),
          case when n.member_id is not null then private.candidate_state(n.person_id, n.clip_id) end
     from public.categories c
     left join public.nominations n on n.category_id = c.id and n.member_id = p_member
+    left join public.members m on m.id = n.person_id
+    left join public.clips k on k.id = n.clip_id
    where c.status = 'selected'
      and c.edition_id = (select e.id from public.editions e order by e.stage = 'finished', e.year desc limit 1)
 $$;
 
+-- 'choice' is the name to show. With a notice, it is what used to be chosen.
 create function public.list_nominations() returns table (
   category_id uuid, title text, description text, kind public.category_kind,
-  person_id uuid, clip_id uuid, notice text
+  person_id uuid, clip_id uuid, choice text, notice text
 )
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -87,6 +90,7 @@ begin
     select c.category_id, c.title, c.description, c.kind,
            case when c.state in ('ready', 'pending') then c.person_id end,
            case when c.state in ('ready', 'pending') then c.clip_id end,
+           c.choice,
            case when c.state not in ('ready', 'pending') then c.state end
       from private.member_choices(v_me) c
      order by c.position, c.category_id;
