@@ -86,7 +86,7 @@ Ver [La gala](#la-gala). Al terminar, los ganadores se publican para todos en el
 | Pantalla | Quién | Para qué |
 |---|---|---|
 | Entrar / Sin invitación | Todos | Botón de Discord o aviso |
-| Portada | Miembros | Etapa actual, tiempo restante y lo que te falta |
+| Portada | Miembros | Etapa actual, tiempo restante y lo que te falta. Sin premios en marcha, los ganadores de la última gala |
 | Categorías | Miembros | Apoyar y sugerir |
 | Nominar | Miembros | Recorrer las 15 y elegir hasta 4 personas o clips en cada una |
 | Votar | Miembros | Recorrer las 15 y elegir ganador |

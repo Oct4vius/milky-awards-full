@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { EditionStore } from '../../core/edition-store';
 import { Session } from '../../core/session';
 import { formatDate, timeLeft } from '../../core/time';
@@ -11,6 +10,7 @@ import { DeleteEdition } from './delete-edition';
 import { GalaDesk } from './gala-desk';
 import { LoadState } from './load-state';
 import { NewEdition } from './new-edition';
+import { Rehearse } from './rehearse';
 
 @Component({
   selector: 'app-stage',
@@ -23,7 +23,7 @@ import { NewEdition } from './new-edition';
     GalaDesk,
     LoadState,
     NewEdition,
-    RouterLink,
+    Rehearse,
   ],
   template: `
     <h1 class="mb-6 text-5xl md:text-6xl">Etapa</h1>
@@ -45,6 +45,7 @@ import { NewEdition } from './new-edition';
           @if (current.stage.deadline) {
             <app-deadline-form [open]="current.open" (moved)="editions.reload()" />
           }
+          <app-rehearse class="mt-6" />
           @if (canDelete() && editions.edition(); as edition) {
             <app-delete-edition class="mt-6" [edition]="edition" (deleted)="editions.reload()" />
           }
@@ -64,15 +65,8 @@ import { NewEdition } from './new-edition';
         No hay premios en marcha. Al abrirlos, el grupo empieza a sugerir y apoyar categorías.
       </p>
       <app-new-edition (opened)="editions.reload()" />
+      <app-rehearse class="mt-14" />
     }
-    <section class="mt-14 max-w-[46ch]">
-      <h2 class="text-3xl">Ensayar la gala</h2>
-      <p class="mt-2">
-        Con premios inventados. Sirve para practicar y para probar el sonido por Discord cuando
-        quieras.
-      </p>
-      <a class="btn btn-outline mt-4" routerLink="/gala/ensayo">Ensayar</a>
-    </section>
   `,
 })
 export class Stage {

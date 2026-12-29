@@ -40,6 +40,7 @@ Desde la raíz. La primera vez: `npm ci` y `npm --prefix web ci`.
 - `npm run db:reset`: rehace la base local con migraciones y `seed.sql`
 - `npm run db:nominations`: pasa esos datos locales a la etapa de Nominados; una vez, tras `db:reset`
 - `npm run db:voting`: y de Nominados a Votación; una vez, tras `db:nominations`
+- `npm run db:gala`: y de Votación a Gala, con un empate y un premio sin votos; una vez, tras `db:voting`
 - `npm run videos:local`: sube los videos de la portada a la base local; repetir tras `db:reset`. No van al repo
 - `npm run db:test`: pgTAP
 - `npm run db:types`: regenera `database.types.ts`; hacerlo tras cada migración
@@ -55,6 +56,7 @@ La configuración de Supabase está en `supabase/config.jsonc`. Las claves de Di
 web/src/app/
   data/          interfaces pequeñas (qué se puede pedir)
     supabase/    su implementación; único lugar que importa supabase-js
+    rehearsal/   la gala inventada del ensayo
     fakes/       implementaciones en memoria para las pruebas
   core/          sesión, permisos de ruta, edición actual, textos de error
   features/      una carpeta por pantalla, con su estado
@@ -65,7 +67,7 @@ supabase/
   seed.sql       datos SOLO locales
 ```
 
-**Dirección de las dependencias:** `features → core → data (interfaces) ← data/supabase`. `shared` no importa nada de las demás. Las implementaciones se conectan en un único lugar: `app.config.ts`.
+**Dirección de las dependencias:** `features → core → data (interfaces) ← data/supabase`. `shared` no importa nada de las demás. Las implementaciones se conectan en un único lugar: `app.config.ts`. La única excepción es el ensayo, en `features/gala/gala.routes.ts`.
 
 ## DRY
 
@@ -123,6 +125,8 @@ supabase/
 - Si se recarga la página, sigue donde iba, sin repetir ni adelantar un ganador.
 - Discord comprime la imagen: letras grandes, contraste alto y nada que dependa de detalles finos.
 - El ensayo usa datos inventados y nunca consulta resultados reales.
+- `running-order.ts` decide el orden de la noche, `show.ts` cuándo se avanza y `scenes/` solo dibuja. Una escena nueva se registra en `scenes/registry.ts`.
+- El sonido se genera en `sound/`: no hay archivos de audio.
 - Las secuencias se hacen con líneas de tiempo de GSAP, no encadenando `setTimeout`.
 - La apariencia se decide con bocetos antes de programarla.
 

@@ -57,7 +57,19 @@ El usuario de Discord va en minúsculas y sin `@`. `is_owner` te marca como due�
    - **Site URL:** la dirección de Vercel, por ejemplo `https://milky-awards.vercel.app`
    - **Redirect URLs:** `https://milky-awards.vercel.app/entrar`
 
-## 6. Comprobar
+## 6. Videos de la gala
+
+Son los del grupo, en YouTube y como **No listado**: los privados no se ven en otra página. Sus enlaces no van al repositorio. En el **SQL Editor**, con el identificador de 11 caracteres que va al final de cada enlace:
+
+```sql
+insert into public.gala_videos (stage, youtube_id) values
+  ('gala', '...'), ('categories', '...'), ('nominations', '...'), ('voting', '...')
+on conflict (stage) do update set youtube_id = excluded.youtube_id;
+```
+
+El de `gala` abre la noche y los demás son las pausas. Sin ellos, la gala funciona igual, sin videos.
+
+## 7. Comprobar
 
 - [ ] Entras con tu cuenta y ves **Admin** arriba.
 - [ ] Alguien sin invitación ve "Tú no estás en la lista".
@@ -70,5 +82,12 @@ El usuario de Discord va en minúsculas y sin `@`. `is_owner` te marca como due�
 
 - El plan gratis de Supabase pausa el proyecto tras una semana sin actividad. Se reactiva desde su panel, sin perder datos.
 - Cada cambio en `main` se publica solo en Vercel. Las migraciones nuevas no: hay que repetir `npx supabase db push`.
-- **La gala todavía no tiene pantalla.** No cierres la etapa de Votación en la web real hasta que la tenga: nunca se vuelve atrás.
 - Los clips del grupo ocupan sitio en Supabase, que da 1 GB gratis. Con 20 MB como máximo caben unos 50, y cada persona puede mandar 5 por categoría. Si se llena, mejor enlaces de YouTube, que no cuentan. El tope está en `nomination_rules()`.
+
+## La noche de la gala
+
+1. **Días antes:** en **Admin → Etapa → Ensayar**, comparte la ventana en Discord con el sonido puesto y pregunta si se ve y se oye bien. Los premios son inventados.
+2. **Al pasar a Gala:** ordena los premios y pulsa **Comprobar todo** en la computadora que va a compartir pantalla. Dice qué clips o videos no abren.
+3. **Empezar la gala** fija el orden y no se puede repetir. Se avanza con la flecha derecha o el espacio, y se vuelve con la izquierda.
+4. **Si se recarga la página o se va la luz**, entra otra vez en **Seguir con la gala**: sigue donde iba, con los mismos ganadores.
+5. **Terminar la gala** sale cuando se han revelado todos los premios. Hasta entonces, el grupo no ve ningún ganador en su web.

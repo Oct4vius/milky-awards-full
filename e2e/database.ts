@@ -30,3 +30,8 @@ export function resetToNominations(): void {
 export function resetToVoting(): void {
   run(CLEAN, file('seed.sql'), file('nominations.sql'), file('voting.sql'));
 }
+
+/** The seed, with every vote cast and ready for the gala: a tie in the second award, nobody in the third. */
+export function resetToGala(): void {
+  run(CLEAN, file('seed.sql'), file('nominations.sql'), file('voting.sql'), file('gala.sql'));
+}
