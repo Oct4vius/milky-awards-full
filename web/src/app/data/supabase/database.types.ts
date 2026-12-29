@@ -233,6 +233,15 @@ export type Database = {
       };
       admin_set_deadline: { Args: { p_closes_at: string }; Returns: undefined };
       admin_set_member_active: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
+      category_rules: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          description_max: number;
+          title_max: number;
+          title_min: number;
+          total: number;
+        }[];
+      };
       claim_membership: {
         Args: Record<PropertyKey, never>;
         Returns: {

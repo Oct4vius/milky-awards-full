@@ -1,0 +1,116 @@
+<div class="mx-auto grid w-full max-w-6xl gap-x-14 gap-y-10 px-5 pt-4 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+  <header class="flex flex-col items-start gap-3 lg:col-span-2">
+    <a class="link" routerLink="/">Volver a la portada</a>
+    <h1 class="text-[clamp(2.9rem,14vw,4rem)] md:text-7xl">Categorías</h1>
+    @if (error(); as message) {
+      <app-notice>
+        <span>{{ message }}</span>
+        <button class="link" type="button" (click)="reload()">Probar otra vez</button>
+      </app-notice>
+    } @else if (!ready()) {
+      <p class="text-faint" role="status">Sirviendo la leche…</p>
+    } @else if (store.open()) {
+      <p class="max-w-[46ch] text-lg">
+        Al final quedan {{ store.rules()?.total }}: las que van seguro y las que más apoyos tengan.
+        <strong>Cierra en {{ left() }}.</strong>
+      </p>
+      <button class="btn lg:hidden" type="button" (click)="suggestForm()?.focus()">
+        Sugerir una categoría
+      </button>
+    } @else if (counting()) {
+      <p class="text-lg font-semibold">Cerrado. Se está contando.</p>
+    }
+  </header>
+
+  @if (ready()) {
+    <div class="flex min-w-0 flex-col gap-12">
+      @if (selected().length) {
+        <section>
+          <h2 class="text-3xl md:text-4xl">Las que van</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of selected(); track item.id) {
+              <li app-category-row [category]="item"></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (optional().length || store.open()) {
+        <section>
+          <h2 class="text-3xl md:text-4xl">Peleando por un puesto</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of optional(); track item.id) {
+              <li app-category-row [category]="item">
+                @if (store.open()) {
+                  <button
+                    class="btn shrink-0"
+                    type="button"
+                    [class.btn-outline]="item.supported_by_me"
+                    [attr.aria-label]="supportLabel(item) + ': ' + item.title"
+                    (click)="store.toggleSupport(item.id)"
+                  >
+                    {{ supportLabel(item) }}
+                  </button>
+                }
+                @if (failure(); as failure) {
+                  @if (failure.id === item.id) {
+                    <app-notice>{{ failure.message }}</app-notice>
+                  }
+                }
+              </li>
+            } @empty {
+              <li class="py-5 text-lg">Todavía no hay ninguna. Sugiere tú la primera.</li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (required().length) {
+        <section>
+          <h2 class="text-3xl md:text-4xl">Van seguro</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of required(); track item.id) {
+              <li app-category-row [category]="item"></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (discarded().length) {
+        <section>
+          <h2 class="text-3xl md:text-4xl">Se quedaron fuera</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of discarded(); track item.id) {
+              <li app-category-row [category]="item"></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (mine().length) {
+        <section>
+          <h2 class="text-3xl md:text-4xl">Tus sugerencias</h2>
+          <ul class="divide-y-2 divide-spot">
+            @for (item of mine(); track item.id) {
+              <li app-category-row [category]="item">
+                <p class="shrink-0 font-semibold">
+                  {{
+                    item.status === 'rejected'
+                      ? 'Un admin dijo que no'
+                      : 'Esperando a que un admin la mire'
+                  }}
+                </p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    @if (store.open() && store.rules(); as rules) {
+      <aside class="on-spot self-start rounded-[2.6rem_1.8rem_3rem_2rem] px-6 py-8 lg:sticky lg:top-6">
+        <app-suggest-form [rules]="rules" />
+      </aside>
+    }
+  }
+</div>

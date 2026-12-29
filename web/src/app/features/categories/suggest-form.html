@@ -1,0 +1,37 @@
+<form class="flex flex-col gap-4" novalidate (submit)="send($event)">
+  <h2 class="text-3xl">Sugerir una categoría</h2>
+  <div>
+    <label class="mb-1 block font-semibold" for="suggest-title">Título</label>
+    <input
+      #titleInput
+      id="suggest-title"
+      class="field"
+      autocomplete="off"
+      placeholder="Peor excusa para no jugar"
+      [formField]="fields.title"
+      [attr.aria-invalid]="!!titleError()"
+      aria-describedby="suggest-title-error"
+    />
+    <p id="suggest-title-error" class="font-medium text-snout" aria-live="polite">{{ titleError() }}</p>
+  </div>
+  <div>
+    <label class="mb-1 block font-semibold" for="suggest-description">
+      Descripción <span class="font-normal">(si hace falta)</span>
+    </label>
+    <textarea
+      id="suggest-description"
+      class="field block"
+      rows="3"
+      [formField]="fields.description"
+    ></textarea>
+  </div>
+  @if (error(); as message) {
+    <app-notice>{{ message }}</app-notice>
+  }
+  <button class="btn btn-milk self-start" [disabled]="fields().submitting()">Mandar sugerencia</button>
+  <p role="status">
+    @if (sent()) {
+      Enviada. Cuando un admin la apruebe, el grupo la podrá apoyar.
+    }
+  </p>
+</form>

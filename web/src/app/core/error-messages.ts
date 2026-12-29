@@ -24,8 +24,8 @@ const MESSAGES = new Map<string, string>([
   // Categories
   ['duplicate_title', 'Esa vaina ya existe, di otra.'],
   ['already_rejected', 'Mentira, ete no va no. Esa ya la rechazaron.'],
-  ['invalid_title', 'El título va de 3 a 80 letras.'],
-  ['invalid_description', 'Te pasaste escribiendo. La descripción llega a 300 letras.'],
+  ['invalid_title', 'Ese título es muy corto o muy largo.'],
+  ['invalid_description', 'Te pasaste escribiendo. Acorta la descripción.'],
   ['not_supportable', 'Esa categoría no se puede apoyar. Recarga para ver cómo quedó.'],
   ['category_not_found', 'Esa categoría ya no existe. Recarga la página.'],
   ['kind_required', 'Falta decir si es de persona o de momento.'],
@@ -36,7 +36,7 @@ const MESSAGES = new Map<string, string>([
   ['no_categories', 'No hay ni una categoría aprobada. Así no se puede seguir.'],
 
   // Guest list
-  ['invalid_name', 'Ese nombre no sirve. Ponle uno de 1 a 60 letras.'],
+  ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
   ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
   ['last_admin', 'No nos podemos quedar sin admins. Nombra otro primero.'],

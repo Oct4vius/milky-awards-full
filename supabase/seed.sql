@@ -29,3 +29,26 @@ insert into public.members (display_name, discord_username, is_admin) values
   ('Nunca Entró', 'nunca_entro', false);
 
 insert into public.editions (year, categories_close_at) values (2026, now() + interval '7 days');
+
+-- Categories to look at -----------------------------------------------------------
+insert into public.categories (edition_id, title, title_key, description, kind, origin, status, suggested_by)
+select e.id, c.title, private.title_key(c.title), c.description, c.kind::public.category_kind,
+       c.origin::public.category_origin, c.status::public.category_status,
+       (select id from public.members where discord_username = c.author)
+  from public.editions e,
+       (values
+         ('Jugador del año', 'El que cargó al grupo, o al menos lo intentó.', 'person', 'required', 'approved', 'admin_local'),
+         ('Clip del año', null, 'moment', 'required', 'approved', 'admin_local'),
+         ('Peor excusa para no jugar', 'La más floja que hayas escuchado este año.', 'person', 'optional', 'approved', 'miembro_local'),
+         ('Grito más duro', 'El que despertó a los vecinos.', 'moment', 'optional', 'approved', 'admin_local'),
+         ('El que siempre llega tarde', null, 'person', 'optional', 'approved', 'admin_local'),
+         ('Mejor robo de kill', null, null, 'optional', 'suggested', 'miembro_local'),
+         ('Micrófono más dañado', 'Suena como una licuadora.', null, 'optional', 'suggested', 'admin_local')
+       ) c (title, description, kind, origin, status, author);
+
+insert into public.category_supports (category_id, member_id)
+select c.id, m.id
+  from public.categories c
+  join public.members m
+    on (c.title = 'Grito más duro')
+    or (c.title = 'Peor excusa para no jugar' and m.discord_username = 'admin_local');

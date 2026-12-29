@@ -43,9 +43,9 @@
     text-wrap: pretty;
   }
 
-  /* Takes the color of the text, so it is visible on both sides of the cow. */
+  /* Black panels set --focus, so that it is visible on both sides of the cow. */
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid var(--focus, var(--color-spot));
     outline-offset: 3px;
   }
 
@@ -69,16 +69,43 @@
     text-align: center;
     transition: transform 140ms var(--ease-out);
 
-    &:focus-visible {
-      outline-color: var(--color-spot);
-    }
-
     &:active:not(:disabled) {
       transform: scale(0.97);
     }
 
     &:disabled {
       opacity: 0.55;
+    }
+  }
+
+  .btn-outline {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px currentColor;
+    color: var(--color-spot);
+  }
+
+  .btn-milk {
+    background: var(--color-milk);
+    color: var(--color-spot);
+  }
+
+  /* Text on black, such as a panel or a spot. */
+  .on-spot {
+    --focus: var(--color-snout);
+    background: var(--color-spot);
+    color: var(--color-milk);
+  }
+
+  .field {
+    width: 100%;
+    border: 2px solid var(--color-spot);
+    border-radius: 0.9rem;
+    background: var(--color-milk);
+    padding: 0.65rem 0.9rem;
+    color: var(--color-spot);
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-alarm);
     }
   }
 

@@ -1,11 +1,14 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { EditionReader } from '../data/editions';
 import { Edition } from '../data/models';
+import { Clock } from './clock';
+import { STAGES } from './stages';
 
 /** The edition in progress, shared by every screen. */
 @Injectable({ providedIn: 'root' })
 export class EditionStore {
   private readonly reader = inject(EditionReader);
+  private readonly clock = inject(Clock);
 
   private readonly _edition = signal<Edition | null>(null);
   private readonly _loaded = signal(false);
@@ -14,6 +17,21 @@ export class EditionStore {
   readonly edition = this._edition.asReadonly();
   readonly loaded = this._loaded.asReadonly();
   readonly error = this._error.asReadonly();
+
+  /**
+   * Where the edition is right now. `open` only decides what to show: the database has the last
+   * word on whether a change arrives in time.
+   */
+  readonly current = computed(() => {
+    const edition = this._edition();
+    const index = STAGES.findIndex((stage) => stage.id === edition?.stage);
+    if (!edition || index < 0) return null;
+
+    const stage = STAGES[index];
+    const closesAt = stage.deadline ? edition[stage.deadline] : null;
+    const msLeft = closesAt ? Math.max(Date.parse(closesAt) - this.clock.now(), 0) : 0;
+    return { stage, index, closesAt, msLeft, open: !stage.deadline || msLeft > 0 };
+  });
 
   async reload(): Promise<void> {
     this._error.set(null);

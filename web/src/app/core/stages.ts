@@ -1,4 +1,4 @@
-import { Edition, EditionStage } from '../data/models';
+import { EditionStage } from '../data/models';
 
 export type ActiveStage = Exclude<EditionStage, 'finished'>;
 
@@ -36,7 +36,3 @@ export const STAGES: readonly Stage[] = [
   },
   { id: 'gala', title: 'Gala', summary: 'Nos vemos en Discord. Trae tu vaso de leche.' },
 ];
-
-export function deadlineOf(edition: Edition, stage: Stage): string | null {
-  return stage.deadline ? edition[stage.deadline] : null;
-}

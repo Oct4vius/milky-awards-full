@@ -22,6 +22,10 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
+      {
+        path: 'categorias',
+        loadComponent: () => import('./features/categories/categories').then((m) => m.Categories),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

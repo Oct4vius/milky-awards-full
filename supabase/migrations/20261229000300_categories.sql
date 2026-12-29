@@ -5,9 +5,14 @@ create type public.category_kind as enum ('person', 'moment');
 create type public.category_origin as enum ('required', 'optional');
 create type public.category_status as enum ('suggested', 'approved', 'rejected', 'selected', 'discarded');
 
--- How many categories an edition ends up with. The only place this number lives.
+-- The only place these numbers live. The web reads them from here.
+--   total: how many categories an edition ends up with.
+create function public.category_rules()
+returns table (total integer, title_min integer, title_max integer, description_max integer)
+language sql immutable set search_path = '' as $$ select 15, 3, 80, 300 $$;
+
 create function private.category_target() returns integer
-language sql immutable set search_path = '' as $$ select 15 $$;
+language sql immutable set search_path = '' as $$ select total from public.category_rules() $$;
 
 create function private.tidy(p_text text) returns text
 language sql immutable set search_path = '' as $$
@@ -23,9 +28,9 @@ $$;
 create table public.categories (
   id uuid primary key default gen_random_uuid(),
   edition_id uuid not null references public.editions (id) on delete cascade,
-  title text not null check (char_length(title) between 3 and 80),
+  title text not null, -- lengths: private.check_category_text
   title_key text not null,
-  description text check (char_length(description) <= 300),
+  description text,
   kind public.category_kind,
   origin public.category_origin not null,
   status public.category_status not null,
@@ -49,11 +54,14 @@ alter table public.category_supports enable row level security;
 
 create function private.check_category_text(p_title text, p_description text) returns void
 language plpgsql immutable set search_path = '' as $$
+declare
+  v_rules record;
 begin
-  if p_title is null or char_length(p_title) not between 3 and 80 then
+  select * into v_rules from public.category_rules();
+  if p_title is null or char_length(p_title) not between v_rules.title_min and v_rules.title_max then
     raise exception 'invalid_title';
   end if;
-  if char_length(p_description) > 300 then
+  if char_length(p_description) > v_rules.description_max then
     raise exception 'invalid_description';
   end if;
 end $$;
@@ -219,6 +227,7 @@ begin
 end $$;
 
 grant execute on function
+  public.category_rules(),
   public.list_categories(),
   public.suggest_category(text, text),
   public.set_category_support(uuid, boolean),

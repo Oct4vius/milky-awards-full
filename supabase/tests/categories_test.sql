@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(39);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'fulano');
@@ -16,6 +16,10 @@ insert into public.categories (id, edition_id, title, title_key, kind, origin, s
   ('c0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001', 'Mejor jugáda', private.title_key('Mejor jugáda'), 'moment', 'optional', 'approved'),
   ('c0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000001', 'El más dormilón', private.title_key('El más dormilón'), 'person', 'required', 'approved'),
   ('c0000000-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-000000000001', 'Loquera', private.title_key('Loquera'), null, 'optional', 'rejected');
+
+-- Rules
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select results_eq('select * from category_rules()', $$values (15, 3, 80, 300)$$, 'members can read the rules');
 
 -- Suggesting ----------------------------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
