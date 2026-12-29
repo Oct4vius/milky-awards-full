@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, model, resource } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-
-const YOUTUBE_ID = /^[\w-]{11}$/;
+import { youtubePlayer } from './youtube';
 
 /** A clip that loads nothing until someone plays it. Has a YouTube video or a file to `load`. */
 @Component({
@@ -93,11 +92,8 @@ export class ClipPlayer {
   });
 
   protected readonly youtube = computed<SafeResourceUrl | null>(() => {
-    const id = this.youtubeId();
-    if (!id || !YOUTUBE_ID.test(id)) return null; // it goes into an address: nothing else fits
-    return this.sanitizer.bypassSecurityTrustResourceUrl(
-      `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
-    );
+    const url = youtubePlayer(this.youtubeId() ?? '');
+    return url && this.sanitizer.bypassSecurityTrustResourceUrl(url);
   });
 
   protected play(): void {

@@ -1,0 +1,66 @@
+<div
+  #stage
+  class="absolute top-1/2 left-1/2 h-[1080px] w-[1920px] -translate-1/2 cursor-none overflow-hidden leading-tight"
+  [class.invisible]="!show()"
+  (click)="show()?.next()"
+></div>
+
+@if (rehearsal()) {
+  <p
+    class="pointer-events-none absolute bottom-3 left-3 rounded-full bg-snout px-4 py-1 font-semibold text-spot"
+  >
+    Ensayo
+  </p>
+}
+
+@if (show(); as show) {
+  @if (show.error(); as message) {
+    <p
+      class="absolute bottom-3 left-1/2 w-max max-w-[90vw] -translate-x-1/2 rounded-2xl bg-milk px-5 py-2 text-center text-xl font-semibold text-alarm"
+      role="alert"
+    >
+      {{ message }} Vuelve a darle a la flecha.
+    </p>
+  }
+} @else {
+  <main class="absolute inset-0 grid overflow-auto p-6">
+    <div class="m-auto flex max-w-[34rem] flex-col items-start gap-6">
+      @if (error(); as message) {
+        <h1 class="text-5xl">Hoy no hay gala</h1>
+        <p class="text-lg" role="alert">{{ message }}</p>
+        <button class="btn bg-milk text-spot" type="button" (click)="night.reload()">
+          Probar otra vez
+        </button>
+      } @else if (!night.hasValue()) {
+        <p class="text-lg" role="status">Sirviendo la leche…</p>
+      } @else if (!night.value().position) {
+        <h1 class="text-5xl">La gala no ha empezado</h1>
+        <p class="text-lg">Se empieza en la página de admin, donde se ordenan los premios.</p>
+      } @else {
+        <h1 class="text-5xl sm:text-6xl">
+          {{ rehearsal() ? 'Vamos a ensayar' : 'Todo listo para la gala' }}
+        </h1>
+        <p class="text-lg">
+          Comparte esta ventana en Discord, con el sonido puesto, y luego sal a escena.
+          @if (rehearsal()) {
+            Los premios son inventados: aquí no sale ningún resultado.
+          }
+        </p>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-lg">
+          <dt class="font-semibold">Flecha derecha o espacio</dt>
+          <dd>Seguir</dd>
+          <dt class="font-semibold">Flecha izquierda</dt>
+          <dd>Volver</dd>
+          <dt class="font-semibold">F</dt>
+          <dd>Pantalla completa</dd>
+          <dt class="font-semibold">M</dt>
+          <dd>Quitar o poner el sonido</dd>
+        </dl>
+        <button class="btn bg-snout text-spot" type="button" (click)="begin()">
+          Salir a escena
+        </button>
+      }
+      <a class="link" routerLink="/admin/etapa">Volver a admin</a>
+    </div>
+  </main>
+}

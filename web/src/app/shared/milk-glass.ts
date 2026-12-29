@@ -7,7 +7,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { Liquid } from './liquid';
+import { Liquid, smoothLine } from './liquid';
 import { prefersReducedMotion } from './reduced-motion';
 
 /** The drawing is 200 wide and 320 high. */
@@ -125,12 +125,8 @@ export class MilkGlass {
       y: this.surface - (height > 0 ? room * Math.tanh(height / room) : height),
     }));
 
-    let path = `M0 ${points[0].y.toFixed(1)}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const [a, b] = [points[i], points[i + 1]];
-      path += `Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
-    }
-    return `${path}L200 ${points[points.length - 1].y.toFixed(1)}V340H0Z`;
+    const last = points[points.length - 1];
+    return smoothLine([{ x: 0, y: points[0].y }, ...points, { x: 200, y: last.y }]) + 'V340H0Z';
   }
 
   private positionOf(event: PointerEvent): number {

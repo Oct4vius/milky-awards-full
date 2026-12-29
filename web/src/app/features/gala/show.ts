@@ -33,6 +33,8 @@ export class Show {
     const { act, step } = this.place();
     return act === this.acts.length - 1 && step === this.acts[act].steps - 1;
   });
+  /** The award on stage. */
+  readonly award = computed(() => this.acts[this.place().act].data);
   /** The next award to present. */
   readonly upNext = computed<Award | undefined>(
     () => this.acts.slice(this.place().act + 1).find(({ data }) => data)?.data,

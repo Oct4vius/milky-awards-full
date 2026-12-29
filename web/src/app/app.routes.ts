@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sign-in/not-invited').then((m) => m.NotInvited),
   },
   {
+    path: 'gala',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./features/gala/gala.routes'),
+  },
+  {
     path: '',
     canActivate: [memberGuard],
     loadComponent: () => import('./features/shell/shell').then((m) => m.Shell),

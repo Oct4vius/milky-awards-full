@@ -61,3 +61,14 @@ export class Liquid {
 function near(at: number, position: number): number {
   return Math.exp(-(((position - at) / 0.12) ** 2));
 }
+
+/** A smooth line through some points, without closing it. */
+export function smoothLine(points: { x: number; y: number }[]): string {
+  let path = `M${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    path += `Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
+  }
+  const last = points[points.length - 1];
+  return `${path}L${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+}
