@@ -95,6 +95,43 @@ export type Database = {
           },
         ];
       };
+      clip_uploads: {
+        Row: {
+          category_id: string;
+          created_at: string;
+          member_id: string;
+          path: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          created_at?: string;
+          member_id: string;
+          path?: string;
+        };
+        Update: {
+          category_id?: string;
+          created_at?: string;
+          member_id?: string;
+          path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'clip_uploads_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'clip_uploads_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       clips: {
         Row: {
           author_id: string;
@@ -296,6 +333,18 @@ export type Database = {
       };
       admin_delete_category: { Args: { p_category: string }; Returns: undefined };
       admin_delete_edition: { Args: { p_edition: string }; Returns: undefined };
+      admin_list_clips: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author_name: string;
+          category_title: string;
+          id: string;
+          path: string;
+          status: Database['public']['Enums']['clip_status'];
+          title: string;
+          youtube_id: string;
+        }[];
+      };
       admin_list_members: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -337,6 +386,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_review_clip: { Args: { p_approve: boolean; p_clip: string }; Returns: undefined };
       admin_save_member: {
         Args: {
           p_discord_username: string;
@@ -393,6 +443,17 @@ export type Database = {
           title: string;
         }[];
       };
+      list_clips: {
+        Args: { p_category: string };
+        Returns: {
+          id: string;
+          mine: boolean;
+          path: string;
+          status: Database['public']['Enums']['clip_status'];
+          title: string;
+          youtube_id: string;
+        }[];
+      };
       list_nominations: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -412,6 +473,8 @@ export type Database = {
           total: number;
         }[];
       };
+      my_unused_uploads: { Args: Record<PropertyKey, never>; Returns: string[] };
+      nominate_clip: { Args: { p_category: string; p_clip: string }; Returns: undefined };
       nominate_new_person: { Args: { p_category: string; p_name: string }; Returns: string };
       nominate_person: { Args: { p_category: string; p_person: string }; Returns: undefined };
       nomination_rules: {
@@ -425,7 +488,18 @@ export type Database = {
           min_candidates: number;
         }[];
       };
+      prepare_clip_upload: { Args: { p_category: string }; Returns: string };
       set_category_support: { Args: { p_category: string; p_supported: boolean }; Returns: number };
+      submit_clip: {
+        Args: {
+          p_category: string;
+          p_path: string;
+          p_seconds: number;
+          p_title: string;
+          p_youtube_url: string;
+        };
+        Returns: string;
+      };
       suggest_category: { Args: { p_description: string; p_title: string }; Returns: string };
     };
     Enums: {

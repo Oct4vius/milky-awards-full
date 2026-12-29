@@ -42,6 +42,15 @@ const MESSAGES = new Map<string, string>([
   ['wrong_kind', 'Eso no va en esta categoría. Recarga la página.'],
   ['self_nomination', '¿Tú mismo? Mentira, ete no va no. Elige a otro.'],
   ['person_not_found', 'Esa persona ya no se puede elegir. Elige a otra.'],
+  ['invalid_clip_title', 'Ese título es muy corto o muy largo.'],
+  ['invalid_link', 'Ese enlace no es de un video de YouTube. Cópialo otra vez.'],
+  ['clip_too_long', 'Ese clip dura mucho. Córtalo y prueba otra vez.'],
+  ['clip_missing', 'El video no llegó completo. Mándalo otra vez.'],
+  ['clip_not_found', 'Ese clip ya no se puede elegir. Elige otro.'],
+  [
+    'clip_already_approved',
+    'Tu clip ya está aprobado y otros lo pueden haber elegido. Ese se queda.',
+  ],
 
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
