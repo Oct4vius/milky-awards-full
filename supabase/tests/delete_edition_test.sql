@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(16);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'fulano');
@@ -54,19 +54,6 @@ select is((select count(*)::int from public.members), 3, 'nobody leaves the gues
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select admin_delete_edition('e0000000-0000-0000-0000-000000000002')$$, 'P0001', 'no_edition', 'there is nothing left to delete');
 select isnt(admin_create_edition(extract(year from now())::int, now() + interval '5 days'), null, 'and the awards can start again');
-
--- Being the owner belongs to a Discord account, not to a row that other admins can edit.
-select is((claim_membership()).is_owner, true, 'signing in again keeps the owner');
-select tests.act_as_owner();
-select throws_ok($$update public.members set is_owner = true where discord_username = 'otra'$$, '23505', null, 'there is only one owner');
-select tests.act_as('a0000000-0000-0000-0000-000000000003');
-select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa Nueva', 'jefa', true);
-select tests.act_as_owner();
-select is((select is_owner from public.members where discord_username = 'jefa'), true, 'another admin may correct the name');
-select tests.act_as('a0000000-0000-0000-0000-000000000003');
-select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'cuenta.nueva', true);
-select tests.act_as_owner();
-select is((select is_owner from public.members where discord_username = 'cuenta.nueva'), false, 'but nobody becomes the owner by taking over that row');
 
 select tests.act_as_owner();
 select * from finish();

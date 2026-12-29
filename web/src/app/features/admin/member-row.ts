@@ -1,5 +1,6 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Action } from '../../core/action';
+import { Session } from '../../core/session';
 import { MemberAdmin } from '../../data/members';
 import { MemberDetails } from '../../data/models';
 import { Avatar } from '../../shared/avatar';
@@ -23,8 +24,14 @@ import { MemberForm } from './member-form';
       </div>
       @if (!editing()) {
         <div class="flex flex-wrap gap-3">
-          <button class="btn btn-outline" type="button" (click)="editing.set(true)">Editar</button>
-          @if (member().active) {
+          @if (canEdit()) {
+            <button class="btn btn-outline" type="button" (click)="editing.set(true)">
+              Editar
+            </button>
+          }
+          @if (member().is_owner) {
+            <!-- Always in: nobody could let them back. -->
+          } @else if (member().active) {
             <app-confirm-button
               label="Sacar"
               [question]="'¿Sacar a ' + member().display_name + '? No podrá entrar.'"
@@ -61,17 +68,23 @@ import { MemberForm } from './member-form';
 })
 export class MemberRow {
   private readonly members = inject(MemberAdmin);
+  private readonly session = inject(Session);
 
   readonly member = input.required<MemberDetails>();
   readonly changed = output<void>();
 
   protected readonly action = new Action();
   protected readonly editing = signal(false);
+  /** Nobody touches the owner but the owner. */
+  protected readonly canEdit = computed(
+    () => !this.member().is_owner || this.session.member()?.is_owner === true,
+  );
 
   protected notes(): string {
-    const { active, is_admin, user_id } = this.member();
+    const { active, is_admin, is_owner, user_id } = this.member();
+    const role = is_owner ? 'Manda en los premios' : is_admin && 'Admin';
     if (!active) return 'Fuera de la lista';
-    return [is_admin && 'Admin', !user_id && 'No ha entrado nunca'].filter(Boolean).join(', ');
+    return [role, !user_id && 'No ha entrado nunca'].filter(Boolean).join(', ');
   }
 
   protected async setActive(active: boolean): Promise<void> {

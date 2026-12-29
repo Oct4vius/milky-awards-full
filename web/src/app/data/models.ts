@@ -36,10 +36,10 @@ export interface MemberInput {
   isAdmin: boolean;
 }
 
-/** What would happen to a category if the stage closed now. */
 /** How much the edition in progress has inside. */
 export type EditionContents = Functions['admin_count_edition']['Returns'][number];
 
+/** What would happen to a category if the stage closed now. */
 export type CutLine = Omit<Functions['admin_preview_cut']['Returns'][number], 'outcome'> & {
   outcome: 'in' | 'tied' | 'out';
 };

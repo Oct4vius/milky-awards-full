@@ -1,4 +1,4 @@
-import { aMember, FakeMemberAdmin } from '../../data/fakes/fake-members';
+import { aMember, DUENA, FakeMemberAdmin, JEFA } from '../../data/fakes/fake-members';
 import { renderScreen } from '../../testing/render-screen';
 import { Members } from './members';
 
@@ -66,5 +66,34 @@ describe('Members', () => {
     await press('Sacar', row('La Jefa'));
     await press('Sí, sacar', row('La Jefa'));
     expect(has('No nos podemos quedar sin admins', row('La Jefa'))).toBe(true);
+  });
+
+  describe('the owner', () => {
+    const owner = () => aMember({ ...DUENA, discord_username: 'duena' });
+
+    it('cannot be edited or removed by other admins', async () => {
+      const members = new FakeMemberAdmin([owner(), aMember()]);
+      const { row, has } = await renderScreen(Members, { members, member: JEFA });
+      expect(has('Manda en los premios', row('La Dueña'))).toBe(true);
+      expect(has('Editar', row('La Dueña'))).toBe(false);
+      expect(has('Sacar', row('La Dueña'))).toBe(false);
+      expect(has('Sacar', row('Fulano'))).toBe(true);
+    });
+
+    it('changes only their own name', async () => {
+      const members = new FakeMemberAdmin([owner()]);
+      const { row, press, fill, has } = await renderScreen(Members, { members, member: DUENA });
+      expect(has('Sacar', row('La Dueña'))).toBe(false);
+      await press('Editar', row('La Dueña'));
+      expect(has('Usuario de Discord', row('La Dueña'))).toBe(false);
+      expect(has('Es admin', row('La Dueña'))).toBe(false);
+      await fill('Nombre', 'Doña', row('La Dueña'));
+      await press('Guardar', row('La Dueña'));
+      expect(members.members[0]).toMatchObject({
+        display_name: 'Doña',
+        discord_username: 'duena',
+        is_admin: true,
+      });
+    });
   });
 });

@@ -75,11 +75,16 @@ export class FakeMemberAdmin extends MemberAdmin {
       this.members.push(aMember({ ...changes, id: next, user_id: null, discord_id: null }));
       return;
     }
+    const member = this.find(id);
+    if (member.is_owner && (!isAdmin || member.discord_username !== discordUsername)) {
+      throw new AppError('owner_protected');
+    }
     if (!isAdmin) this.assertAdminRemains(id);
-    Object.assign(this.find(id), changes);
+    Object.assign(member, changes);
   }
 
   override async setActive(id: string, active: boolean): Promise<void> {
+    if (this.find(id).is_owner) throw new AppError('owner_protected');
     if (!active) this.assertAdminRemains(id);
     this.find(id).active = active;
   }

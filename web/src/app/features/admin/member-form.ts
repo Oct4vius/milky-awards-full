@@ -7,7 +7,7 @@ import { Notice } from '../../shared/notice';
 
 let count = 0;
 
-/** Invites someone new or, given a member, edits them. */
+/** Invites someone new or, given a member, edits them. The owner only has a name to change. */
 @Component({
   selector: 'app-member-form',
   imports: [FormField, Notice],
@@ -22,24 +22,28 @@ let count = 0;
           [formField]="fields.displayName"
         />
       </div>
-      <div>
-        <label class="mb-1 block font-semibold" [for]="id + '-username'">Usuario de Discord</label>
-        <input
-          class="field"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          [id]="id + '-username'"
-          [formField]="fields.discordUsername"
-        />
-      </div>
-      @if (locksOut()) {
-        <p class="font-semibold">Con otro usuario, la cuenta anterior ya no podrá entrar.</p>
+      @if (!member()?.is_owner) {
+        <div>
+          <label class="mb-1 block font-semibold" [for]="id + '-username'"
+            >Usuario de Discord</label
+          >
+          <input
+            class="field"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            [id]="id + '-username'"
+            [formField]="fields.discordUsername"
+          />
+        </div>
+        @if (locksOut()) {
+          <p class="font-semibold">Con otro usuario, la cuenta anterior ya no podrá entrar.</p>
+        }
+        <label class="flex min-h-11 items-center gap-2">
+          <input class="size-5" type="checkbox" [formField]="fields.isAdmin" />
+          Es admin
+        </label>
       }
-      <label class="flex min-h-11 items-center gap-2">
-        <input class="size-5" type="checkbox" [formField]="fields.isAdmin" />
-        Es admin
-      </label>
       @if (action.error(); as message) {
         <app-notice>{{ message }}</app-notice>
       }

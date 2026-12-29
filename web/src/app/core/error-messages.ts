@@ -42,6 +42,10 @@ const MESSAGES = new Map<string, string>([
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
   ['username_taken', 'Ese usuario de Discord ya está en la lista.'],
+  [
+    'owner_protected',
+    'A quien manda en los premios no lo toca nadie. Solo puede cambiarse el nombre.',
+  ],
   ['last_admin', 'No nos podemos quedar sin admins. Nombra otro y que entre primero.'],
   ['member_not_found', 'Esa persona ya no está en la lista. Recarga la página.'],
 ]);
