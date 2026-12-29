@@ -91,7 +91,7 @@ update public.editions set nominations_close_at = now() - interval '1 second' wh
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select nominate_person('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000003')$$, 'P0001', 'stage_closed', 'not after closing');
 select throws_ok($$select nominate_new_person('d0000000-0000-0000-0000-000000000001', 'Tarde')$$, 'P0001', 'stage_closed', 'not someone new either');
-select results_eq('select * from nomination_rules()', $$values (4, 2, '{video/mp4,video/webm}'::text[], 20971520, 45, 3, 80)$$, 'the numbers of the design');
+select results_eq('select * from nomination_rules()', $$values (4, 2, '{video/mp4,video/webm}'::text[], 20971520, 45, 3, 80, 5)$$, 'the numbers of the design');
 
 select * from finish();
 rollback;

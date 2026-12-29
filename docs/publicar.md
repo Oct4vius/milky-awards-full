@@ -71,4 +71,4 @@ El usuario de Discord va en minúsculas y sin `@`. `is_owner` te marca como due�
 - El plan gratis de Supabase pausa el proyecto tras una semana sin actividad. Se reactiva desde su panel, sin perder datos.
 - Cada cambio en `main` se publica solo en Vercel. Las migraciones nuevas no: hay que repetir `npx supabase db push`.
 - **La votación todavía no tiene pantalla.** No cierres la etapa de Nominados en la web real hasta que la tenga: nunca se vuelve atrás.
-- Los clips del grupo ocupan sitio en Supabase, que da 1 GB gratis. Con 20 MB como máximo caben unos 50; los de YouTube no cuentan.
+- Los clips del grupo ocupan sitio en Supabase, que da 1 GB gratis. Con 20 MB como máximo caben unos 50, y cada persona puede mandar 5 por categoría. Si se llena, mejor enlaces de YouTube, que no cuentan. El tope está en `nomination_rules()`.

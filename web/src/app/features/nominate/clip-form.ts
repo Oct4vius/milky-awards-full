@@ -1,18 +1,8 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  output,
-  resource,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { form, FormField, submit } from '@angular/forms/signals';
 import { Action } from '../../core/action';
 import { AppError } from '../../data/app-error';
 import { NominationRules, VideoFile } from '../../data/models';
-import { NominationReader } from '../../data/nominations';
 import { MilkBar } from '../../shared/milk-bar';
 import { Notice } from '../../shared/notice';
 import { NominateStore } from './nominate-store';
@@ -49,7 +39,7 @@ import { readVideo } from './read-video';
             class="field"
             type="file"
             aria-describedby="clip-file-hint"
-            [accept]="rules.value()?.clip_types?.join(',') ?? ''"
+            [accept]="rules().clip_types.join(',')"
             [disabled]="action.running()"
             (change)="pick($event)"
           />
@@ -69,8 +59,12 @@ import { readVideo } from './read-video';
         </div>
       }
       <p>
-        Mandarlo lo nomina. <strong>Los admins verán que lo mandaste tú</strong>; el resto del
-        grupo, no.
+        @if (nominates()) {
+          Será tu nominado aquí.
+        } @else {
+          No cambia lo que nominaste: si prefieres este, elígelo después.
+        }
+        <strong>Los admins verán que lo mandaste tú</strong>; el resto del grupo, no.
       </p>
       @if (action.error(); as message) {
         <app-notice>{{ message }}</app-notice>
@@ -99,16 +93,17 @@ import { readVideo } from './read-video';
 })
 export class ClipForm {
   private readonly store = inject(NominateStore);
-  private readonly reader = inject(NominationReader);
   private readonly page = inject(DestroyRef);
 
   /** Its category. */
   readonly category = input.required<string>();
+  readonly rules = input.required<NominationRules>();
+  /** Whether it will be the nomination, for whoever has none. */
+  readonly nominates = input.required<boolean>();
   /** The clip was sent, or the person changed their mind. */
   readonly closed = output<void>();
 
   protected readonly action = new Action();
-  protected readonly rules = resource({ loader: () => this.reader.rules() });
   protected readonly model = signal({ title: '', source: 'file', link: '' });
   protected readonly fields = form(this.model);
   private video: VideoFile | null = null;
@@ -117,17 +112,14 @@ export class ClipForm {
   protected readonly uploaded = signal<number | null>(null);
   protected readonly uploading = computed(() => this.uploaded() !== null);
   protected readonly percent = computed(() => Math.round((this.uploaded() ?? 0) * 100));
-  protected readonly limits = computed(() => {
-    const rules = this.rules.value();
-    return rules && describeLimits(rules);
-  });
+  protected readonly limits = computed(() => describeLimits(this.rules()));
 
   protected async pick(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     this.video = null;
     if (!file) return;
     await this.action.run(async () => {
-      this.video = await readVideo(file, this.rules.value() ?? (await this.reader.rules()));
+      this.video = await readVideo(file, this.rules());
     });
   }
 

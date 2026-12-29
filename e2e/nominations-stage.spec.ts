@@ -53,6 +53,20 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     await status(member, 'Llevas 2 de 7');
   });
 
+  await test.step('sends another, which does not change the choice, and takes it back', async () => {
+    await member.getByRole('button', { name: 'Mandar otro clip' }).click();
+    await member.getByLabel('Título').fill('Me arrepentí');
+    await member.getByText('Enlace de YouTube').click();
+    await member.getByLabel('Pega el enlace').fill('https://youtu.be/dQw4w9WgXcQ');
+    await member.getByRole('button', { name: 'Mandar', exact: true }).click();
+    await expect(card(member, 'Me arrepentí')).toContainText('Lo mandaste tú');
+    await status(member, `Nominaste «${CLIP}»`);
+    await card(member, 'Me arrepentí').getByRole('button', { name: 'Quitar' }).click();
+    await member.getByRole('button', { name: 'Sí, quitar' }).click();
+    await expect(card(member, 'Me arrepentí')).toHaveCount(0);
+    await expect(member.getByRole('button', { name: `Ver ${CLIP}` })).toBeVisible();
+  });
+
   await test.step('nobody else sees it yet, not even an admin who nominates', async () => {
     await admin.goto('/nominar');
     await goTo(admin, 'Clip del año');

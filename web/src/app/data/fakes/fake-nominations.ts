@@ -13,6 +13,7 @@ import { NominationReader, Nominator, ProgressReader } from '../nominations';
 import { PersonReader } from '../people';
 import { FULANO } from './fake-members';
 
+const CLIPS_PER_CATEGORY = 5;
 let created = 0;
 
 export function aStep(changes: Partial<NominationStep> = {}): NominationStep {
@@ -88,6 +89,7 @@ export class FakeNominations
       clip_max_seconds: 45,
       clip_title_min: 3,
       clip_title_max: 80,
+      clips_per_category: CLIPS_PER_CATEGORY,
     };
   }
 
@@ -160,6 +162,16 @@ export class FakeNominations
     this.submit(category, { title });
   }
 
+  async withdraw({ id }: Clip): Promise<void> {
+    await this.request(`withdraw ${id}`);
+    const clip = this.clips.find((candidate) => candidate.id === id && candidate.mine);
+    if (clip?.status === 'approved') throw new AppError('clip_already_approved');
+    if (clip?.status !== 'pending') throw new AppError('clip_not_found');
+    this.clips.splice(this.clips.indexOf(clip), 1);
+    const step = this.steps.find(({ clip_id }) => clip_id === id);
+    if (step) this.choose(step.category_id, { choice: null });
+  }
+
   async toReview(): Promise<ClipToReview[]> {
     return structuredClone(this.clips.filter((clip) => clip.status !== 'rejected'));
   }
@@ -174,13 +186,14 @@ export class FakeNominations
   }
 
   private submit(category: string, changes: Partial<FakeClip>): void {
-    const isMine = (clip: FakeClip) => clip.mine && clip.category_id === category;
-    if (this.clips.some((clip) => isMine(clip) && clip.status === 'approved')) {
-      throw new AppError('clip_already_approved');
-    }
+    const mine = this.clips.filter(
+      (clip) => clip.mine && clip.category_id === category && clip.status !== 'rejected',
+    );
+    if (mine.length >= CLIPS_PER_CATEGORY) throw new AppError('too_many_clips');
     const clip = aClip({ ...changes, category_id: category, mine: true, status: 'pending' });
-    this.clips = [...this.clips.filter((other) => !isMine(other)), clip];
-    this.choose(category, { clip_id: clip.id, choice: clip.title });
+    this.clips.push(clip);
+    const step = this.steps.find(({ category_id }) => category_id === category);
+    if (!step?.clip_id) this.choose(category, { clip_id: clip.id, choice: clip.title });
   }
 
   private choose(category: string, choice: Partial<NominationStep>): void {

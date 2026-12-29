@@ -74,14 +74,14 @@ export class NominateStore {
     return this.choose(category, choice, () => this.nominator.nominateClip(category, clip.id));
   }
 
-  // These bring a new candidate. They reject with an `AppError` if it could not be added.
+  // These change the candidates. They reject with an `AppError` if it could not be done.
 
   addPerson(category: string, name: string): Promise<void> {
-    return this.add(category, () => this.nominator.nominateNewPerson(category, name));
+    return this.change(category, () => this.nominator.nominateNewPerson(category, name));
   }
 
   sendLink(category: string, title: string, url: string): Promise<void> {
-    return this.add(category, () => this.submitter.submitLink(category, title, url));
+    return this.change(category, () => this.submitter.submitLink(category, title, url));
   }
 
   sendFile(
@@ -90,10 +90,14 @@ export class NominateStore {
     video: VideoFile,
     progress: (part: number) => void,
   ): Promise<void> {
-    return this.add(category, () => this.submitter.submitFile(category, title, video, progress));
+    return this.change(category, () => this.submitter.submitFile(category, title, video, progress));
   }
 
-  private async add(category: string, work: () => Promise<unknown>): Promise<void> {
+  withdrawClip(category: string, clip: Clip): Promise<void> {
+    return this.change(category, () => this.submitter.withdraw(clip));
+  }
+
+  private async change(category: string, work: () => Promise<unknown>): Promise<void> {
     this._failure.set(null);
     try {
       await this.queue.get(category);

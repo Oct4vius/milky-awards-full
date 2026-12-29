@@ -42,6 +42,12 @@ export class SupabaseClips implements ClipReader, ClipSubmitter, ClipAdmin {
     void this.deleteUnused();
   }
 
+  async withdraw({ id, path }: Clip): Promise<void> {
+    await unwrap(this.supabase.rpc('withdraw_clip', { p_clip: id }));
+    // It is gone. If the file stays, it is deleted with the next clip of this member.
+    if (path) await this.files.remove([path]);
+  }
+
   toReview(): Promise<ClipToReview[]> {
     return unwrap(this.supabase.rpc('admin_list_clips'));
   }

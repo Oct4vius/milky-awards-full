@@ -1,5 +1,5 @@
 begin;
-select plan(64);
+select plan(77);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'jefa');
@@ -91,12 +91,20 @@ select results_eq('select category_title, title, status, author_name from admin_
 select is(tests.sees(tests.path('first')), true, 'and can watch the file');
 select is(tests.remove(tests.path('first')), 0::bigint, 'nobody deletes a file in use');
 
--- A new clip takes the place of one that is waiting -------------------------------------------
+-- Several clips, one nomination ----------------------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 insert into paths select 'second', prepare_clip_upload('d0000000-0000-0000-0000-000000000003');
 select tests.upload(tests.path('second'));
 select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Robo mejor', tests.path('second'), 10, null)$$, 'sends another');
-select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003')$$, $$values ('Robo mejor')$$, 'in place of the first');
+select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003') order by title$$, $$values ('Robo'), ('Robo mejor')$$, 'next to the first');
+select results_eq($$select choice from list_nominations() where title = 'Robo'$$, $$values ('Robo')$$, 'which is still their nomination');
+insert into paths select 'first id', id from list_clips('d0000000-0000-0000-0000-000000000003') where title = 'Robo';
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+select throws_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'P0001', 'clip_not_found', 'nobody else withdraws it');
+select tests.act_as('a0000000-0000-0000-0000-000000000002');
+select lives_ok($$select withdraw_clip(tests.path('first id')::uuid)$$, 'its author does, while it waits');
+select results_eq($$select title from list_clips('d0000000-0000-0000-0000-000000000003')$$, $$values ('Robo mejor')$$, 'and it is gone');
+select results_eq($$select clip_id, notice from list_nominations() where title = 'Robo'$$, $$values (null::uuid, null::text)$$, 'with its nomination');
 select is_empty('select * from my_unused_uploads()', 'the old file is left alone for an hour');
 select tests.act_as_owner();
 update public.clip_uploads set created_at = now() - interval '2 hours';
@@ -127,8 +135,14 @@ select lives_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000003', (
 select throws_ok($$select nominate_clip('d0000000-0000-0000-0000-000000000002', (select id from list_clips('d0000000-0000-0000-0000-000000000003')))$$, 'P0001', 'clip_not_found', 'only in its category');
 
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select throws_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'P0001', 'clip_already_approved', 'an approved clip stays');
-select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'P0001', 'clip_already_approved', 'and says so before uploading');
+select throws_ok($$select withdraw_clip((select id from list_clips('d0000000-0000-0000-0000-000000000003')))$$, 'P0001', 'clip_already_approved', 'an approved clip stays: others may have chosen it');
+select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro ' || n, null, null, 'https://youtu.be/dQw4w9WgXcQ') from generate_series(1, 4) n$$, 'but its author can send more, up to five');
+select results_eq($$select choice from list_nominations() where title = 'Robo'$$, $$values ('Otro 1')$$, 'without a choice, the next one sent becomes it');
+select throws_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Otro 5', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'P0001', 'too_many_clips', 'not a sixth');
+select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'P0001', 'too_many_clips', 'and it says so before uploading');
+select lives_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000002')$$, 'each category has its own five');
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+select lives_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'and each person');
 
 -- Rejecting, also after closing and after approving ---------------------------------------------
 select tests.act_as_owner();
@@ -141,13 +155,17 @@ select is(tests.sees(tests.path('second')), false, 'and cannot watch it');
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select throws_ok($$select tests.upload(tests.path('first'))$$, '42501', null, 'nobody uploads after closing');
 select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'P0001', 'stage_closed', 'nor prepares it');
+select throws_ok($$select withdraw_clip((select id from list_clips('d0000000-0000-0000-0000-000000000003') where title = 'Otro 1'))$$, 'P0001', 'stage_closed', 'nor withdraws');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
 select is(tests.remove(tests.path('second')), 1::bigint, 'an admin frees the space of a rejected clip');
 
 select tests.act_as_owner();
 update public.editions set nominations_close_at = now() + interval '1 day';
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Tercero', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'the author sends another one');
+select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'Tercero', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'a rejected clip leaves room for another');
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+select lives_ok($$select submit_clip('d0000000-0000-0000-0000-000000000003', 'De Luna', null, null, 'https://youtu.be/dQw4w9WgXcQ')$$, 'whose choice was rejected sends one');
+select results_eq($$select choice, notice from list_nominations() where title = 'Robo'$$, $$values ('De Luna', null::text)$$, 'and that is their choice now');
 
 select tests.act_as_owner();
 update public.editions set stage = 'voting', voting_close_at = now() + interval '1 day';

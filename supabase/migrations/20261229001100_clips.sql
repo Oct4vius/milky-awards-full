@@ -64,14 +64,15 @@ language sql immutable set search_path = '' as $$
   )
 $$;
 
--- Others may have chosen an approved clip, so it cannot change under them.
-create function private.assert_clip_replaceable(p_category uuid, p_author uuid) returns void
-language plpgsql stable security definer set search_path = '' as $$
+-- Raises if this member cannot send more clips to this category. Rejected ones do not count.
+create function private.assert_clip_room(p_category uuid, p_author uuid) returns void
+language plpgsql security definer set search_path = '' as $$
 begin
-  if exists (
-    select 1 from public.clips where category_id = p_category and author_id = p_author and status = 'approved'
-  ) then
-    raise exception 'clip_already_approved';
+  -- Two clips sent at once would not see each other.
+  perform pg_advisory_xact_lock(hashtextextended(p_author::text || p_category::text, 2));
+  if (select count(*) from public.clips where category_id = p_category and author_id = p_author and status <> 'rejected')
+     >= (select clips_per_category from public.nomination_rules()) then
+    raise exception 'too_many_clips';
   end if;
 end $$;
 
@@ -82,13 +83,13 @@ declare
   v_path text;
 begin
   perform private.require_nominable(p_category, 'moment');
-  perform private.assert_clip_replaceable(p_category, v_me);
+  perform private.assert_clip_room(p_category, v_me);
   insert into public.clip_uploads (member_id, category_id) values (v_me, p_category) returning path into v_path;
   return v_path;
 end $$;
 
--- Sends a clip, from an uploaded file or a YouTube link, and nominates it. Replaces the previous
--- one of the same author, unless it was approved.
+-- Sends a clip, from an uploaded file or a YouTube link. It becomes the nomination of its author
+-- only if they have none that stands: sending more must not change what they chose.
 create function public.submit_clip(
   p_category uuid, p_title text, p_path text, p_seconds numeric, p_youtube_url text
 ) returns uuid
@@ -125,13 +126,35 @@ begin
     end if;
   end if;
 
-  perform private.assert_clip_replaceable(p_category, v_me);
-  delete from public.clips where category_id = p_category and author_id = v_me;
+  perform private.assert_clip_room(p_category, v_me);
   insert into public.clips (category_id, author_id, title, path, youtube_id)
   values (p_category, v_me, v_title, case when v_youtube_id is null then p_path end, v_youtube_id)
   returning id into v_id;
-  perform private.save_nomination(p_category, v_me, null, v_id);
+  if not exists (
+    select 1 from public.nominations n
+     where n.category_id = p_category and n.member_id = v_me
+       and private.candidate_state(n.person_id, n.clip_id) in ('ready', 'pending')
+  ) then
+    perform private.save_nomination(p_category, v_me, null, v_id);
+  end if;
   return v_id;
+end $$;
+
+-- Takes back a clip that nobody has reviewed. Others may have chosen an approved one, so it stays.
+create function public.withdraw_clip(p_clip uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_me uuid := private.require_member();
+  v_status public.clip_status;
+begin
+  perform private.require_open_stage('nominations');
+  select status into v_status from public.clips where id = p_clip and author_id = v_me for update;
+  if v_status = 'approved' then
+    raise exception 'clip_already_approved';
+  elsif v_status is distinct from 'pending' then
+    raise exception 'clip_not_found';
+  end if;
+  delete from public.clips where id = p_clip;
 end $$;
 
 create function public.nominate_clip(p_category uuid, p_clip uuid) returns void
@@ -219,6 +242,7 @@ grant execute on function
   private.can_delete_clip(text),
   public.prepare_clip_upload(uuid),
   public.submit_clip(uuid, text, text, numeric, text),
+  public.withdraw_clip(uuid),
   public.nominate_clip(uuid, uuid),
   public.list_clips(uuid),
   public.my_unused_uploads(),

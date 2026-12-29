@@ -541,6 +541,7 @@ export type Database = {
           clip_title_max: number;
           clip_title_min: number;
           clip_types: string[];
+          clips_per_category: number;
           finalists: number;
           min_candidates: number;
         }[];
@@ -558,6 +559,7 @@ export type Database = {
         Returns: string;
       };
       suggest_category: { Args: { p_description: string; p_title: string }; Returns: string };
+      withdraw_clip: { Args: { p_clip: string }; Returns: undefined };
     };
     Enums: {
       category_kind: 'person' | 'moment';

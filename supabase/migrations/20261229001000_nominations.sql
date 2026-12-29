@@ -3,13 +3,14 @@
 
 -- The only place these numbers live. The web reads them from here.
 --   finalists: how many go on to the vote, plus whoever ties for the last place.
+--   clips_per_category: how many each member can send. The space for files is small.
 create function public.nomination_rules() returns table (
   finalists integer, min_candidates integer,
   clip_types text[], clip_max_bytes integer, clip_max_seconds integer,
-  clip_title_min integer, clip_title_max integer
+  clip_title_min integer, clip_title_max integer, clips_per_category integer
 )
 language sql immutable set search_path = '' as $$
-  select 4, 2, '{video/mp4,video/webm}'::text[], 20 * 1024 * 1024, 45, 3, 80
+  select 4, 2, '{video/mp4,video/webm}'::text[], 20 * 1024 * 1024, 45, 3, 80, 5
 $$;
 
 create type public.clip_status as enum ('pending', 'approved', 'rejected');
@@ -24,11 +25,10 @@ create table public.clips (
   youtube_id text check (youtube_id ~ '^[A-Za-z0-9_-]{11}$'),
   status public.clip_status not null default 'pending',
   created_at timestamptz not null default now(),
-  unique (category_id, author_id),
   unique (id, category_id),
   check (num_nonnulls(path, youtube_id) = 1)
 );
-create index on public.clips (author_id);
+create index on public.clips (author_id, category_id);
 
 create table public.nominations (
   category_id uuid not null references public.categories (id) on delete cascade,

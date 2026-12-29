@@ -7,7 +7,7 @@ export abstract class ClipReader {
   abstract url(path: string): Promise<string>;
 }
 
-/** Sending a clip also nominates it. */
+/** A clip that is sent also becomes the nomination of whoever has none in that category. */
 export abstract class ClipSubmitter {
   /** `progress` gets how much is uploaded, from 0 to 1. */
   abstract submitFile(
@@ -17,6 +17,8 @@ export abstract class ClipSubmitter {
     progress: (part: number) => void,
   ): Promise<void>;
   abstract submitLink(category: string, title: string, url: string): Promise<void>;
+  /** Takes back a clip of one's own that nobody has reviewed. */
+  abstract withdraw(clip: Clip): Promise<void>;
 }
 
 export abstract class ClipAdmin {
