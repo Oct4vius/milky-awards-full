@@ -25,3 +25,8 @@ export function resetData(): void {
 export function resetToNominations(): void {
   run(CLEAN, file('seed.sql'), file('nominations.sql'));
 }
+
+/** The seed, already in the third stage. */
+export function resetToVoting(): void {
+  run(CLEAN, file('seed.sql'), file('nominations.sql'), file('voting.sql'));
+}

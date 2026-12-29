@@ -62,7 +62,10 @@ Una edición por año. Siempre está en una de estas etapas:
 ### 3. Votación
 
 - Un voto por persona y categoría, modificable hasta el cierre. Nadie se vota a sí mismo; votar por un clip propio sí se puede.
-- Cada uno ve solo sus votos y cuántas categorías le faltan. Los admins ven cuánta gente ha terminado, no qué ha votado.
+- Cada uno ve solo sus votos y cuántas categorías le faltan. Los admins ven cuánta gente ha terminado, no quiénes ni qué han votado.
+- Los finalistas salen por orden alfabético: otro orden diría quién llegó con más nominaciones.
+- Si un admin saca a un finalista a mitad de votación, sigue compitiendo, para no anular votos ya dados.
+- Los empates y las categorías sin votos no frenan el paso a la gala: se resuelven allí.
 
 ### 4. Gala
 

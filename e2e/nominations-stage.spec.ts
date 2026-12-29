@@ -1,14 +1,11 @@
 import { join } from 'node:path';
 import { expect, Page, test } from '@playwright/test';
 import { resetToNominations } from './database';
-import { signInAs } from './session';
-import { Answer, listen } from './traffic';
+import { ADMIN, MEMBER, signInAs } from './session';
+import { expectSilenceAbout, identityOf, listen } from './traffic';
 
 const CLIP = 'La remontada';
 const PERSON = 'El que siempre llega tarde';
-
-const ADMIN = ['Admin Local', '5eed0000-0000-0000-0000-000000000001'] as const;
-const MEMBER = ['Miembro Local', '5eed0000-0000-0000-0000-000000000002'] as const;
 
 test.beforeEach(() => resetToNominations());
 
@@ -165,23 +162,3 @@ test('the group nominates, from the first choice to the vote', async ({ browser 
     }
   });
 });
-
-/** Lists of people name everyone, and say nothing about what they did. */
-const PEOPLE = /\/(members|claim_membership|admin_save_member|admin_list_members)$/;
-
-/** Every way to tell who someone is: their name, their account and their number in the list. */
-function identityOf(heard: Answer[], name: string, account: string): string[] {
-  const claim = heard.find(({ source }) => source.endsWith('/claim_membership'))!;
-  const id = claim.body.match(/"id"\s*:\s*"([0-9a-f-]{36})"/)![1];
-  return [name, account, id];
-}
-
-/** No answer, apart from the lists of people, may tell who they are. */
-function expectSilenceAbout(identity: string[], heard: Answer[]) {
-  const others = heard.filter(({ source }) => !PEOPLE.test(source));
-  expect(others.some(({ source }) => source.endsWith('/list_clips'))).toBe(true);
-  for (const mark of identity) {
-    const telling = others.filter(({ body }) => body.includes(mark));
-    expect(telling.map(({ source }) => source)).toEqual([]);
-  }
-}

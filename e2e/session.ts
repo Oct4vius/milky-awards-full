@@ -1,6 +1,10 @@
 import { Page } from '@playwright/test';
 import { environment } from '../web/src/environments/environment.development';
 
+/** The name and the account of the local users. */
+export const ADMIN = ['Admin Local', '5eed0000-0000-0000-0000-000000000001'] as const;
+export const MEMBER = ['Miembro Local', '5eed0000-0000-0000-0000-000000000002'] as const;
+
 const STORAGE_KEY = `sb-${new URL(environment.supabaseUrl).hostname.split('.')[0]}-auth-token`;
 
 /** The session of a seed user. Discord cannot be automated, so this enters by password, only local. */
