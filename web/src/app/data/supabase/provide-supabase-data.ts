@@ -3,6 +3,7 @@ import { AuthGateway } from '../auth-gateway';
 import { CategoryAdmin, CategoryReader, CategorySupporter } from '../categories';
 import { ClipAdmin, ClipReader, ClipSubmitter } from '../clips';
 import { EditionReader, NominationCloser, StageAdmin, VotingCloser } from '../editions';
+import { GalaAdmin, GalaPresenter, GalaProgram, WinnersReader } from '../gala';
 import { MemberAdmin, MembershipClaimer } from '../members';
 import { NominationReader, Nominator, ProgressReader } from '../nominations';
 import { PersonReader } from '../people';
@@ -12,6 +13,7 @@ import { SupabaseAuthGateway } from './supabase-auth';
 import { SupabaseCategories } from './supabase-categories';
 import { SupabaseClips } from './supabase-clips';
 import { SupabaseEditions } from './supabase-editions';
+import { SupabaseGala, SupabaseWinners } from './supabase-gala';
 import { SupabaseMemberAdmin, SupabaseMembershipClaimer } from './supabase-members';
 import {
   SupabaseNominationCloser,
@@ -49,5 +51,10 @@ export function provideSupabaseData(): EnvironmentProviders {
     { provide: Voter, useExisting: SupabaseVotes },
     { provide: VotingCloser, useClass: SupabaseVotingCloser },
     { provide: StageVideoReader, useClass: SupabaseStageVideos },
+    SupabaseGala,
+    { provide: GalaProgram, useExisting: SupabaseGala },
+    { provide: GalaPresenter, useExisting: SupabaseGala },
+    { provide: GalaAdmin, useExisting: SupabaseGala },
+    { provide: WinnersReader, useClass: SupabaseWinners },
   ]);
 }

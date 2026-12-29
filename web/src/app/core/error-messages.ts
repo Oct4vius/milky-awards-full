@@ -66,6 +66,13 @@ const MESSAGES = new Map<string, string>([
   ['self_vote', '¿Por ti mismo? Mentira, ete no va no. Vota por otro.'],
   ['finalist_not_found', 'Por ahí ya no se puede votar. Escoge otra opción.'],
 
+  // Gala
+  ['gala_not_started', 'La gala no ha empezado. Dale a empezar en la página de admin.'],
+  ['gala_started', 'La gala ya empezó y el orden no se puede cambiar.'],
+  ['awards_mismatch', 'Los premios cambiaron mientras los ordenabas. Recarga la página.'],
+  ['award_not_revealed', 'Falta revelar un premio antes de seguir.'],
+  ['not_this_award', 'Todavía no le toca a ese premio. Recarga para volver a donde iba.'],
+
   // Guest list
   ['invalid_name', 'Ese nombre está vacío o es muy largo.'],
   ['invalid_username', 'Ese usuario de Discord no es válido. Va en minúscula, sin espacios ni @.'],
