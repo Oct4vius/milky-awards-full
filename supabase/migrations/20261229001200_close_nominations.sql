@@ -57,11 +57,11 @@ begin
      order by s.position, s.category_id;
 end $$;
 
--- Locks the stage and checks that nobody can nominate any more.
-create function private.lock_closed_nominations() returns public.editions
+-- Like lock_stage, but its deadline must have passed: nobody can change anything any more.
+create function private.lock_closed_stage(p_stage public.edition_stage) returns public.editions
 language plpgsql security definer set search_path = '' as $$
 declare
-  v_edition public.editions := private.lock_stage('nominations');
+  v_edition public.editions := private.lock_stage(p_stage);
 begin
   if coalesce(private.stage_deadline(v_edition) > now(), false) then
     raise exception 'stage_still_open';
@@ -76,7 +76,7 @@ declare
   v_enough boolean;
 begin
   perform private.require_admin();
-  v_edition := private.lock_closed_nominations();
+  v_edition := private.lock_closed_stage('nominations');
   select enough into v_enough from private.nomination_status(v_edition.id) where category_id = p_category;
   if v_enough is null then
     raise exception 'category_not_found';
@@ -95,7 +95,7 @@ declare
   v_pending integer;
 begin
   perform private.require_admin();
-  v_edition := private.lock_closed_nominations();
+  v_edition := private.lock_closed_stage('nominations');
   perform private.require_future(p_voting_close_at);
 
   select bool_and(enough), sum(pending_clips) into v_all_enough, v_pending
