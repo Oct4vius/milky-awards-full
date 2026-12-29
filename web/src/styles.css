@@ -92,6 +92,7 @@
   /* Text on black, such as a panel or a spot. */
   .on-spot {
     --focus: var(--color-snout);
+    accent-color: var(--color-snout);
     background: var(--color-spot);
     color: var(--color-milk);
   }

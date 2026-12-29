@@ -18,9 +18,13 @@ import { NewEdition } from './new-edition';
         <section class="flex flex-col gap-5">
           <div>
             <h2 class="text-3xl">Milky Awards {{ editions.edition()?.year }}</h2>
-            <p class="mt-2 text-lg">
-              Vamos por {{ current.stage.title }}. <strong>{{ state() }}</strong>
-            </p>
+            <p class="mt-2 text-lg">Vamos por {{ current.stage.title }}</p>
+            @if (deadline(); as deadline) {
+              <p>
+                <strong class="block text-lg">{{ deadline.state }}</strong>
+                <span class="text-faint">{{ deadline.date }}</span>
+              </p>
+            }
           </div>
           @if (current.stage.deadline) {
             <app-deadline-form [open]="current.open" (moved)="editions.reload()" />
@@ -41,13 +45,13 @@ import { NewEdition } from './new-edition';
 export class Stage {
   protected readonly editions = inject(EditionStore);
 
-  protected readonly state = computed(() => {
+  protected readonly deadline = computed(() => {
     const current = this.editions.current();
-    if (!current?.closesAt) return '';
-    const date = formatDate(current.closesAt);
-    return current.open
-      ? `Cierra en ${timeLeft(current.msLeft)}, el ${date}.`
-      : `Cerrada desde el ${date}.`;
+    if (!current?.closesAt) return null;
+    return {
+      state: current.open ? `Cierra en ${timeLeft(current.msLeft)}` : 'Cerrada',
+      date: formatDate(current.closesAt),
+    };
   });
 
   constructor() {
