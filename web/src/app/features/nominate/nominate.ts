@@ -5,13 +5,14 @@ import { errorMessage } from '../../core/error-messages';
 import { timeLeft } from '../../core/time';
 import { MilkBar } from '../../shared/milk-bar';
 import { Notice } from '../../shared/notice';
+import { ClipPicker } from './clip-picker';
 import { isDone, NominateStore } from './nominate-store';
 import { PersonPicker } from './person-picker';
 
 /** Goes through the categories one by one. Each choice is saved at once. */
 @Component({
   selector: 'app-nominate',
-  imports: [MilkBar, Notice, PersonPicker, RouterLink],
+  imports: [ClipPicker, MilkBar, Notice, PersonPicker, RouterLink],
   providers: [NominateStore],
   host: { class: 'flex grow flex-col' },
   templateUrl: './nominate.html',

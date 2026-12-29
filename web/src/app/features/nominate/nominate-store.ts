@@ -1,7 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { EditionStore } from '../../core/edition-store';
 import { AppError } from '../../data/app-error';
-import { NominationStep, Person } from '../../data/models';
+import { ClipSubmitter } from '../../data/clips';
+import { Clip, NominationStep, Person, VideoFile } from '../../data/models';
 import { NominationReader, Nominator } from '../../data/nominations';
 import { PersonReader } from '../../data/people';
 
@@ -19,6 +20,7 @@ export function isDone(step: NominationStep): boolean {
 export class NominateStore {
   private readonly reader = inject(NominationReader);
   private readonly nominator = inject(Nominator);
+  private readonly submitter = inject(ClipSubmitter);
   private readonly peopleReader = inject(PersonReader);
   private readonly editions = inject(EditionStore);
 
@@ -67,12 +69,35 @@ export class NominateStore {
     return this.choose(category, choice, () => this.nominator.nominatePerson(category, person.id));
   }
 
-  /** Adds someone who is not in the list. Rejects with an `AppError` if they could not be added. */
-  async addPerson(category: string, name: string): Promise<void> {
+  chooseClip(category: string, clip: Clip): Promise<void> {
+    const choice = { clip_id: clip.id, choice: clip.title };
+    return this.choose(category, choice, () => this.nominator.nominateClip(category, clip.id));
+  }
+
+  // These bring a new candidate. They reject with an `AppError` if it could not be added.
+
+  addPerson(category: string, name: string): Promise<void> {
+    return this.add(category, () => this.nominator.nominateNewPerson(category, name));
+  }
+
+  sendLink(category: string, title: string, url: string): Promise<void> {
+    return this.add(category, () => this.submitter.submitLink(category, title, url));
+  }
+
+  sendFile(
+    category: string,
+    title: string,
+    video: VideoFile,
+    progress: (part: number) => void,
+  ): Promise<void> {
+    return this.add(category, () => this.submitter.submitFile(category, title, video, progress));
+  }
+
+  private async add(category: string, work: () => Promise<unknown>): Promise<void> {
     this._failure.set(null);
     try {
       await this.queue.get(category);
-      await this.nominator.nominateNewPerson(category, name);
+      await work();
     } catch (error) {
       void this.editions.reloadIfMoved(error);
       throw error;

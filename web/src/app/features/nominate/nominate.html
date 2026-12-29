@@ -77,10 +77,16 @@
               <p class="min-h-7 text-lg font-semibold wrap-anywhere" role="status">
                 @if (view.step.notice === 'person_gone') {
                   Un admin sacó a {{ view.step.choice }} de la lista. Elige a otra persona.
+                } @else if (view.step.notice === 'clip_rejected') {
+                  Un admin rechazó «{{ view.step.choice }}». Elige otro clip o manda uno.
+                } @else if (view.step.clip_id) {
+                  Nominaste «{{ view.step.choice }}».
                 } @else if (view.step.person_id) {
                   Nominaste a {{ view.step.choice }}.
                 } @else if (view.step.kind === 'person') {
                   Todavía no has nominado a nadie aquí.
+                } @else {
+                  Todavía no has escogido un clip aquí.
                 }
               </p>
             </header>
@@ -89,6 +95,8 @@
             @for (step of [view.step]; track step.category_id) {
               @if (step.kind === 'person') {
                 <app-person-picker [step]="step" />
+              } @else {
+                <app-clip-picker [step]="step" />
               }
             }
 

@@ -20,7 +20,13 @@ describe('errorMessage', () => {
   });
 
   it('covers what can go wrong with a file before the database sees it', () => {
-    for (const code of ['network', 'clip_too_big', 'clip_format', 'clip_too_long']) {
+    for (const code of [
+      'network',
+      'video_required',
+      'clip_too_big',
+      'clip_format',
+      'clip_too_long',
+    ]) {
       expect(errorMessage(new AppError(code))).not.toBe(GENERIC);
     }
   });

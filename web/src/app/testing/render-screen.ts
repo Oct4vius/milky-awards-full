@@ -30,7 +30,7 @@ async function asAPerson(fixture: ComponentFixture<unknown>) {
 
   function find<E extends Element>(selector: string, text: string, within: Element): E {
     const found = [...within.querySelectorAll<E>(selector)].find((e) =>
-      e.textContent?.includes(text),
+      (e.getAttribute('aria-label') ?? e.textContent)?.includes(text),
     );
     if (!found) throw new Error(`No ${selector} says "${text}"`);
     return found;
@@ -41,6 +41,7 @@ async function asAPerson(fixture: ComponentFixture<unknown>) {
 
   return {
     page,
+    settle: () => fixture.whenStable(),
     button,
     row: (text: string) => find<HTMLElement>('li', text, page),
     has: (text: string, within: Element = page) => within.textContent?.includes(text) ?? false,
