@@ -30,6 +30,15 @@
 
   body {
     min-height: 100dvh;
+    -webkit-user-select: none; /* Safari */
+    user-select: none;
+  }
+
+  /* What people type can still be selected, to fix it or copy it. */
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   h1,
