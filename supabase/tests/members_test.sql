@@ -1,5 +1,5 @@
 begin;
-select plan(33);
+select plan(36);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'fulano', 'https://x/a.png');
@@ -26,7 +26,7 @@ select isnt(admin_save_member(null, 'Nueva', 'nueva', false), null, 'an admin in
 select is((select count(*)::int from admin_list_members()), 4, 'an admin lists every invite');
 select throws_ok($$select admin_set_member_active('b0000000-0000-0000-0000-000000000002', false)$$, 'P0001', 'last_admin', 'the last admin cannot be deactivated');
 select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefa', false)$$, 'P0001', 'last_admin', 'the last admin cannot be demoted');
-select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefaa', true)$$, 'P0001', 'last_admin', 'the last admin cannot lock themselves out with a typo');
+select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefaa', true)$$, 'P0001', 'username_locked', 'an admin cannot lock themselves out with a typo');
 select admin_save_member('b0000000-0000-0000-0000-000000000005', 'Pendiente', 'pendiente', true);
 select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000002', 'La Jefa', 'jefa', false)$$, 'P0001', 'last_admin', 'an admin who never signed in does not count');
 select admin_save_member('b0000000-0000-0000-0000-000000000005', 'Pendiente', 'pendiente', false);
@@ -71,11 +71,13 @@ update public.members set discord_username = 'intruso' where id = 'b0000000-0000
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select throws_ok('select claim_membership()', 'P0001', 'not_invited', 'a claimed invite cannot be taken over');
 
--- Reassigning an invite to another account releases the old one
+-- Nor handed over by an admin, who would then read and change the secret votes of its owner
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
-select admin_save_member('b0000000-0000-0000-0000-000000000001', 'Fulano', 'cuenta_nueva', false);
+select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000001', 'Fulano', 'cuenta_del_admin', false)$$, 'P0001', 'username_locked', 'a claimed invite keeps its account');
+select throws_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000001', 'Fulano', '', false)$$, 'P0001', 'username_locked', 'which cannot be taken away either');
+select lives_ok($$select admin_save_member('b0000000-0000-0000-0000-000000000001', 'Fulanito', 'intruso', false)$$, 'the rest can change');
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
-select is_empty('select id from members', 'changing the username unlinks the previous account');
+select isnt_empty('select id from members', 'and its owner is still in');
 
 -- Losing access takes effect at once
 select tests.act_as_owner();

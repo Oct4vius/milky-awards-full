@@ -1,13 +1,13 @@
 begin;
-select plan(14);
+select plan(16);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'jefa');
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000002', '1002', 'fulano');
-insert into public.members (id, display_name, discord_username, user_id, is_admin) values
-  ('b0000000-0000-0000-0000-000000000001', 'La Jefa', 'jefa', 'a0000000-0000-0000-0000-000000000001', true),
-  ('b0000000-0000-0000-0000-000000000002', 'Fulano', 'fulano', 'a0000000-0000-0000-0000-000000000002', false),
-  ('b0000000-0000-0000-0000-000000000003', 'Nunca Entró', 'nunca', null, false);
+insert into public.members (id, display_name, discord_username, user_id, discord_id, is_admin) values
+  ('b0000000-0000-0000-0000-000000000001', 'La Jefa', 'jefa', 'a0000000-0000-0000-0000-000000000001', '1001', true),
+  ('b0000000-0000-0000-0000-000000000002', 'Fulano', 'fulano', 'a0000000-0000-0000-0000-000000000002', '1002', false),
+  ('b0000000-0000-0000-0000-000000000003', 'Nunca Entró', 'nunca', null, null, false);
 insert into public.members (id, display_name) values
   ('b0000000-0000-0000-0000-000000000004', 'Ana'), ('b0000000-0000-0000-0000-000000000005', 'Beto');
 insert into public.editions (id, year, stage, voting_close_at) values
@@ -32,7 +32,12 @@ select results_eq('select * from admin_voting_status()', 'values (1, 3)', 'one f
 select is(pg_get_function_result('public.admin_voting_status()'::regprocedure),
   'TABLE(finished integer, voters integer)', 'and nothing about who, nor for whom');
 select admin_set_member_active('b0000000-0000-0000-0000-000000000003', false);
-select results_eq('select * from admin_voting_status()', 'values (1, 2)', 'someone removed is not waited for');
+select results_eq('select * from admin_voting_status()', 'values (1, 2)', 'someone who never signed in and was removed is not waited for');
+-- Otherwise, removing people one by one would tell who has finished.
+select admin_set_member_active('b0000000-0000-0000-0000-000000000002', false);
+select results_eq('select * from admin_voting_status()', 'values (1, 2)', 'removing someone who could vote changes nothing');
+select admin_set_member_active('b0000000-0000-0000-0000-000000000002', true);
+select results_eq('select * from admin_voting_status()', 'values (1, 2)', 'nor does letting them back in');
 select throws_ok('select admin_close_voting()', 'P0001', 'stage_still_open', 'not while people vote');
 
 -- On to the gala -------------------------------------------------------------------------------

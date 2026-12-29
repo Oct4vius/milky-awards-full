@@ -1,5 +1,5 @@
 begin;
-select plan(76);
+select plan(83);
 \ir helpers.psql
 
 select tests.create_discord_user('a0000000-0000-0000-0000-000000000001', '1001', 'jefa');
@@ -19,7 +19,11 @@ insert into public.categories (id, edition_id, title, title_key, kind, origin, s
 
 -- What the storage service does when a file arrives, as whoever is calling.
 create function tests.upload(p_path text) returns void language sql as $$
-  insert into storage.objects (bucket_id, name) values ('clips', p_path)
+  insert into storage.objects (bucket_id, name, version) values ('clips', p_path, gen_random_uuid()::text)
+$$;
+-- A permission to upload that was asked for in time outlives the rules: storage replaces the file by itself.
+create function tests.swap(p_path text) returns void language sql security definer as $$
+  update storage.objects set version = gen_random_uuid()::text where bucket_id = 'clips' and name = p_path
 $$;
 create function tests.remove(p_path text) returns bigint language plpgsql as $$
 declare v_count bigint;
@@ -141,6 +145,26 @@ select throws_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000
 select lives_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000002')$$, 'each category has its own five');
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select lives_ok($$select prepare_clip_upload('d0000000-0000-0000-0000-000000000003')$$, 'and each person');
+
+-- A file swapped after it was sent ---------------------------------------------------------------
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+insert into paths select 'swapped', prepare_clip_upload('d0000000-0000-0000-0000-000000000002');
+select tests.upload(tests.path('swapped'));
+select submit_clip('d0000000-0000-0000-0000-000000000002', 'Cambiazo', tests.path('swapped'), 10, null);
+select is(tests.sees(tests.path('swapped')), true, 'its author can watch what they sent');
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select admin_review_clip((select id from admin_list_clips() where title = 'Cambiazo'), true);
+select is(tests.sees(tests.path('swapped')), true, 'and so can an admin');
+select tests.swap(tests.path('swapped'));
+select is(tests.sees(tests.path('swapped')), false, 'nobody shows another file in its place: not an admin, who presents the gala');
+select tests.act_as('a0000000-0000-0000-0000-000000000002');
+select is(tests.sees(tests.path('swapped')), false, 'nor a member');
+select tests.act_as('a0000000-0000-0000-0000-000000000003');
+select is(tests.sees(tests.path('swapped')), false, 'nor its author');
+select tests.act_as('a0000000-0000-0000-0000-000000000001');
+select admin_review_clip((select id from admin_list_clips() where title = 'Cambiazo'), false);
+select is(tests.sees(tests.path('swapped')), true, 'once rejected, an admin reaches the file');
+select is(tests.remove(tests.path('swapped')), 1::bigint, 'to delete it');
 
 -- Rejecting, also after closing and after approving ---------------------------------------------
 select tests.act_as_owner();

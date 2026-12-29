@@ -16,8 +16,8 @@ insert into public.categories (id, edition_id, title, title_key, kind, origin, s
   ('d0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Empate', 'empate', 'person', 'required', 'selected', 1, null),
   ('d0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000002', 'Desierta', 'desierta', 'person', 'required', 'selected', 2, null),
   ('d0000000-0000-0000-0000-000000000004', 'c0000000-0000-0000-0000-000000000002', 'Fuera', 'fuera', 'person', 'optional', 'discarded', null, null);
-insert into public.clips (id, category_id, author_id, title, path, status) values
-  ('e0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Susto', 'viejo.mp4', 'approved');
+insert into public.clips (id, category_id, author_id, title, path, file_version, status) values
+  ('e0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Susto', 'viejo.mp4', 'v1', 'approved');
 insert into public.finalists (id, category_id, person_id, clip_id) values
   ('f0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', null, 'e0000000-0000-0000-0000-000000000001'),
   ('f0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', null),
@@ -33,7 +33,7 @@ select throws_ok('select * from list_winners()', 'P0001', 'not_a_member', 'only 
 select tests.act_as('a0000000-0000-0000-0000-000000000002');
 select results_eq('select year, title, kind, name, path from list_winners()',
   $$values (2025, 'Clip viejo', 'moment'::category_kind, 'Susto', 'viejo.mp4')$$, 'the winners of finished years');
-select ok(private.can_watch_clip('viejo.mp4'), 'and their clips can still be watched');
+select ok(private.can_watch_clip('viejo.mp4', 'v1'), 'and their clips can still be watched');
 
 -- While the gala goes on -------------------------------------------------------------------------
 select tests.act_as('a0000000-0000-0000-0000-000000000001');

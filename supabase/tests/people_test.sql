@@ -47,9 +47,10 @@ select lives_ok(
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select is((claim_membership()).display_name, 'Primo Juan', 'and they are in, as the same person');
 
--- Taking the username away takes the access away.
+-- From then on the invite is theirs. Losing access is being removed from the list.
 select tests.act_as('a0000000-0000-0000-0000-000000000001');
-select lives_ok($$select admin_save_member((select id from admin_list_members() where display_name = 'Primo Juan'), 'Primo Juan', '', false)$$, 'the username can be emptied');
+select throws_ok($$select admin_save_member((select id from admin_list_members() where display_name = 'Primo Juan'), 'Primo Juan', '', false)$$, 'P0001', 'username_locked', 'the username cannot be emptied');
+select admin_set_member_active((select id from admin_list_members() where display_name = 'Primo Juan'), false);
 select tests.act_as('a0000000-0000-0000-0000-000000000003');
 select throws_ok($$select claim_membership()$$, 'P0001', 'not_invited', 'and the account is out');
 
