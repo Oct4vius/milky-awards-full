@@ -11,6 +11,7 @@ interface Playing {
 
 const RATE = 44100;
 const VOLUME = 0.8;
+const HEADROOM = 0.68; // the limiter lets the first instant of a loud sound through
 const NAMES = Object.keys(TRACKS) as TrackName[];
 
 /** Plays the instruments. Without audio, or before `start`, it does nothing: the show goes on. */
@@ -39,7 +40,8 @@ export class Sound {
     limit.threshold.value = -10;
     limit.ratio.value = 12;
     limit.attack.value = 0.002;
-    out.connect(limit).connect(context.destination);
+    const headroom = new GainNode(context, { gain: HEADROOM });
+    out.connect(limit).connect(headroom).connect(context.destination);
 
     for (const [name, buffer] of (await this.tracks) ?? []) {
       if (context.state === 'closed') return;
